@@ -7,6 +7,7 @@ Each work item is one atomic feature. "Depends on" lists items that must exist f
 
 | Epic | Name |
 |---|---|
+| E0 | Project setup |
 | E1 | Domain model |
 | E2 | Accounts and session |
 | E3 | App shell and navigation |
@@ -21,6 +22,29 @@ Each work item is one atomic feature. "Depends on" lists items that must exist f
 | E12 | Exercise |
 | E13 | Weight |
 | E14 | History |
+
+---
+
+## E0: Project setup
+
+Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later epics have something to build on.
+
+- Vite + React + TypeScript app
+- Tailwind CSS and shadcn/ui (components in `src/components/ui/`)
+- `vite-plugin-pwa` (Workbox) for the manifest and service worker
+  - **Note:** the service worker must not cache `/api/*` (PocketBase API) and its navigation fallback must exclude `/api/` and `/_/` (PocketBase admin UI). Otherwise it serves stale API data and breaks the admin UI.
+- Dexie.js (IndexedDB) for the local offline store
+- PocketBase running locally for development
+
+### E0-1: Dexie and PocketBase sync
+- **What:** sync between the local Dexie store and PocketBase, so the app works offline and changes reach the server when the connection returns.
+- **Status:** deferred; to be designed and built later.
+- **Open decisions:**
+  - Record IDs generated on the client (PocketBase accepts custom 15-character `[a-z0-9]` IDs), so offline-created records keep their ID.
+  - Soft deletes (a `deleted` flag), since PocketBase deletes are hard and must still sync.
+  - Conflict resolution, e.g. last write wins per record using a client-set `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
+  - Mechanism, e.g. a Dexie outbox pushed on app open, focus and reconnect, followed by a pull of everything changed since the last sync.
+- **Depends on:** E0 tooling (Dexie, PocketBase). Required by E3-5.
 
 ---
 
@@ -139,6 +163,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Rules:**
   - Online-only options (database search, barcode lookup, AI Estimate) are shown as **unavailable** while offline, never failing silently.
   - Offline changes sync when the connection returns.
+- **Depends on:** E0-1.
 
 ### E3-6: Desktop keyboard shortcuts
 - **What:** keyboard shortcuts on desktop.
@@ -323,6 +348,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Rules:**
   - Database results are not stored unless the user saves them as a Food.
   - Only the fixed six nutrients are mapped (E1-1). Imperial units are converted to metric.
+- **Issue:** Open Food Facts rate-limits search to about 10 requests per minute per IP (product/barcode lookups about 100 per minute). Searching on every keystroke in the unified search box (E7-2) will hit this. Options: query OFF only when the user pauses or submits, or route it through a PocketBase hook with a cache.
 - **Depends on:** E7-2.
 
 ### E7-5: USDA search

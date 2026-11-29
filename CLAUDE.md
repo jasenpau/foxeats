@@ -37,3 +37,9 @@ Read the relevant doc before working on a feature, screen, or domain model it co
 - `docs/calorie-tracker-spec.md` — **Product spec.** Business glossary (the bold terms are canonical), conceptual data model, navigation and global behaviour, and the flows for Today, the add flow, Foods and Recipes (Library), and History. Reference it when deciding what a feature should do or what a term means.
 - `docs/calorie-tracker-work-items.md` — **Work items.** Epics E1–E14 (domain model through History) with Rules/UX, and Depends on sections. Reference it when picking up or scoping a task, and check an item's dependencies before starting it. Derived from the spec, so the spec wins on conflicts.
 
+## Git workflow
+
+- Develop each feature on its own feature branch, never directly on `main`.
+- When development is done, either open a PR into `main` or merge manually from the local environment.
+- Merge strategy is **squash**.
+
