@@ -4,17 +4,19 @@ import { pb } from '@/lib/pocketbase'
 
 const users = pb.collection('users')
 
-// LocalStorageAuthStore parses localStorage on every `record` read, returning a new
-// object each time. useSyncExternalStore needs a stable snapshot, so cache the record
-// and refresh it on auth changes. This listener is registered before any React
-// subscriber, so the cache is current when they re-read it.
 let user = pb.authStore.record
+const listeners = new Set<() => void>()
+
 pb.authStore.onChange(() => {
   user = pb.authStore.record
+  listeners.forEach((notify) => notify())
 })
 
-function subscribe(onChange: () => void) {
-  return pb.authStore.onChange(onChange)
+function subscribe(notify: () => void) {
+  listeners.add(notify)
+  return () => {
+    listeners.delete(notify)
+  }
 }
 
 /** The signed-in user's record, or null. Re-renders when the user logs in or out. */

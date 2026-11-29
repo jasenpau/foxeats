@@ -1,9 +1,7 @@
 import Dexie from 'dexie'
 
 /**
- * Local offline store (IndexedDB). Tables are added here as the domain model (E1)
- * and the sync design (E0-6) are built; bump the version for each schema change.
- * Read from React with `useLiveQuery` from `dexie-react-hooks`.
+ * Local offline store (IndexedDB). Bump the version for each schema change.
  */
 export const db = new Dexie('foxeats')
 

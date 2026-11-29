@@ -19,7 +19,7 @@ function App() {
       <Route element={<AuthGate />}>
         <Route path="/" element={<Home />} />
       </Route>
-      {/* Unknown paths go home (or to /login when signed out). /api/ and /_/ never reach here (service worker denylist). */}
+      {/* Unknown paths go home (or to /login when signed out). */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

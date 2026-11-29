@@ -6,6 +6,8 @@ Web-hosted calorie tracker. PWA (installable, works offline) with first-class su
 
 - **Frontend:** React + Vite (TypeScript)
 - **Styling / UI:** Tailwind CSS + shadcn/ui (components live in `src/components/ui/` and are owned/edited directly)
+  - Add components with `npx shadcn@latest add <name>`. Config is in `components.json` (preset `b1vv6LA2KW`: `base-sera` style, Base UI primitives, lucide icons), so new components match the existing ones.
+  - Don't hand-write components that shadcn provides, and don't mix in Radix-based ones.
 - **Backend:** PocketBase (SQLite, auth, REST API, realtime)
 - **Hosting:** self-hosted on a Raspberry Pi — PocketBase runs there and also serves the built frontend
 - **Reverse proxy:** Nginx on the Pi terminates HTTPS and proxies to PocketBase. It must not be exposed directly, only via Nginx.
