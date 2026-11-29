@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "concurrently --kill-others --names web,pb --prefix-colors cyan,magenta \"npm:dev:web\" \"npm:dev:pb\"",
     "dev:web": "vite",
-    "dev:pb": "pocketbase/pocketbase serve --http 127.0.0.1:8090 --dir pocketbase/pb_data --migrationsDir pocketbase/pb_migrations --hooksDir pocketbase/pb_hooks",
+    "dev:pb": "scripts/pb.sh serve --http 127.0.0.1:8090",
+    "pb": "scripts/pb.sh",
     "pb:fetch": "scripts/fetch-pocketbase.sh",
+    "pb:migrate": "scripts/pb.sh migrate up",
+    "pb:migrate:down": "scripts/pb.sh migrate down",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
