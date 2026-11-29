@@ -18,7 +18,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 
 | Epic | Name | Status | Done |
 |---|---|---|---|
-| E0 | Project setup | In progress | 5/6 |
+| E0 | Project setup | In progress | 8/9 |
 | E1 | Domain model | Not started | 0/6 |
 | E2 | Accounts and session | Not started | 0/4 |
 | E3 | App shell and navigation | Not started | 0/6 |
@@ -84,6 +84,36 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
   - Conflict resolution, e.g. last write wins per record using a client-set `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
   - Mechanism, e.g. a Dexie outbox pushed on app open, focus and reconnect, followed by a pull of everything changed since the last sync.
 - **Depends on:** E0-2, E0-5. Required by E3-5.
+
+### E0-7: Users collection auth configuration
+- **Status:** Done
+- **What:** lock down PocketBase's `users` auth collection through a migration, so dev and the Pi behave the same.
+- **Rules:**
+  - Email + password only; OAuth2, OTP and MFA are off.
+  - Auth token lifetime is 90 days (long-lived login). Each refresh issues a new token.
+  - No public signup (E0-2). Users cannot change their password or email through the API; the owner's script does (E2-1). Other fields (e.g. name) stay editable by the user.
+- **Depends on:** E0-2.
+
+### E0-8: Client auth state and gate
+- **Status:** Done
+- **What:** `src/lib/auth.ts` wraps the PocketBase auth store for React, and `AuthGate` is a layout route that lets signed-in users through and redirects everyone else to `/login`.
+- **Rules:**
+  - The login (token and user record) persists in localStorage, so the app starts signed in, including offline.
+  - On app start and when the network returns, the token is refreshed. Offline or an unreachable server never logs the user out; only a server rejection (401/403/404) does.
+  - Exposes `useUser()`, `login()`, `logout()`, `refreshAuth()`.
+  - After login, the user returns to the page they were headed to (default `/`); a signed-in user visiting `/login` is sent there too.
+  - `src/pages/login` is a basic placeholder form; E2-2 covers the full login screen.
+- **Depends on:** E0-2, E0-7. Used by E2-2, E2-3.
+
+### E0-9: Client-side routing
+- **Status:** Done
+- **What:** React Router (library mode, `BrowserRouter`) so each screen has its own URL. Pages live in `src/pages/<name>/`.
+- **Rules:**
+  - Routes are declared in `App.tsx`. `/login` is public; every other route sits inside the `AuthGate` layout route (E0-8).
+  - Unknown paths redirect to `/`.
+  - No route may start with `/api/` or `/_/` (PocketBase); the service worker's navigation fallback already excludes them (E0-4).
+- **Note:** the production server (PocketBase serving the build, behind Nginx) must fall back to `index.html` for unknown paths so deep links and reloads work.
+- **Depends on:** E0-1, E0-8. Used by E3-2.
 
 ---
 
@@ -170,7 +200,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
   - Credentials and a login button only.
   - No signup and no password reset links.
   - Accounts must never get in the way of logging food.
-- **Depends on:** E2-1.
+- **Depends on:** E2-1, E0-8.
 
 ### E2-3: Logout
 - **Status:** Not started
@@ -199,7 +229,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ### E3-2: Bottom navigation
 - **Status:** Not started
 - **What:** bottom navigation with three views: **Today · History · Library**.
-- **Depends on:** E3-1.
+- **Depends on:** E3-1, E0-9.
 
 ### E3-3: Account menu
 - **Status:** Not started
