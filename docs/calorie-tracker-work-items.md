@@ -3,25 +3,36 @@
 Source: `calorie-tracker-spec.md` and the design Q&A. Terms in **bold** follow the spec glossary.
 Each work item is one atomic feature. "Depends on" lists items that must exist first.
 
+## Progress tracking
+
+This file is also the project's progress tracker. Every work item has a **Status** line:
+
+- **Not started**: no work done yet.
+- **In progress**: work has started (e.g. on a feature branch) but is not merged into `main`.
+- **Done**: merged into `main`.
+- **Deferred**: intentionally postponed; the reason is given in brackets.
+
+When an item's status changes, update its Status line and its epic's row in the table below (Status and Done count).
+
 ## Epics
 
-| Epic | Name |
-|---|---|
-| E0 | Project setup |
-| E1 | Domain model |
-| E2 | Accounts and session |
-| E3 | App shell and navigation |
-| E4 | Settings |
-| E5 | Today (Day view) |
-| E6 | Entry management |
-| E7 | Add flow: search and logging |
-| E8 | Barcode scanning |
-| E9 | AI Estimate |
-| E10 | Foods (Library) |
-| E11 | Recipes |
-| E12 | Exercise |
-| E13 | Weight |
-| E14 | History |
+| Epic | Name | Status | Done |
+|---|---|---|---|
+| E0 | Project setup | In progress | 5/6 |
+| E1 | Domain model | Not started | 0/6 |
+| E2 | Accounts and session | Not started | 0/4 |
+| E3 | App shell and navigation | Not started | 0/6 |
+| E4 | Settings | Not started | 0/7 |
+| E5 | Today (Day view) | Not started | 0/10 |
+| E6 | Entry management | Not started | 0/6 |
+| E7 | Add flow: search and logging | Not started | 0/9 |
+| E8 | Barcode scanning | Not started | 0/4 |
+| E9 | AI Estimate | Deferred | 0/5 |
+| E10 | Foods (Library) | Not started | 0/6 |
+| E11 | Recipes | Not started | 0/5 |
+| E12 | Exercise | Not started | 0/1 |
+| E13 | Weight | Not started | 0/1 |
+| E14 | History | Not started | 0/6 |
 
 ---
 
@@ -29,22 +40,50 @@ Each work item is one atomic feature. "Depends on" lists items that must exist f
 
 Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later epics have something to build on.
 
-- Vite + React + TypeScript app
-- Tailwind CSS and shadcn/ui (components in `src/components/ui/`)
-- `vite-plugin-pwa` (Workbox) for the manifest and service worker
-  - **Note:** the service worker must not cache `/api/*` (PocketBase API) and its navigation fallback must exclude `/api/` and `/_/` (PocketBase admin UI). Otherwise it serves stale API data and breaks the admin UI.
-- Dexie.js (IndexedDB) for the local offline store
-- PocketBase running locally for development
+### E0-1: Vite + React + TypeScript app
+- **Status:** Done
+- **What:** the Vite + React + TypeScript app scaffold, with the `@/` import alias for `src/`.
 
-### E0-1: Dexie and PocketBase sync
+### E0-2: Local PocketBase for development
+- **Status:** Done
+- **What:** PocketBase running locally, connected to the frontend, with a baseline settings migration.
+- **Includes:**
+  - `scripts/fetch-pocketbase.sh` downloads the version pinned in `pocketbase/VERSION`; the binary and `pb_data/` are gitignored.
+  - Vite dev proxy for `/api` and `/_/`, so dev is same-origin like production; shared SDK client in `src/lib/pocketbase.ts`.
+  - npm scripts: `dev` (Vite + PocketBase), `pb:fetch`, `pb:migrate`, `pb:migrate:down`, `pb`.
+  - Baseline migration: app name, short log retention at WARN level, no public signup on `users`.
+
+### E0-3: Tailwind CSS and shadcn/ui
+- **Status:** Done
+- **What:** set up Tailwind CSS and shadcn/ui as the styling and component base for every screen.
+- **Steps:**
+  - Tailwind v4 via the `@tailwindcss/vite` plugin (no `tailwind.config` or PostCSS setup).
+  - `shadcn init`: creates `components.json`, `src/lib/utils.ts` (`cn()` helper) and the theme CSS variables in `src/index.css`, using the existing `@/` alias.
+  - Remove the Vite scaffold's demo styles and content (`App.css`, demo `App.tsx`, logo assets).
+  - Dark mode follows the system (`prefers-color-scheme`) with no JavaScript, so there is no light flash on load (E3-4: no in-app theme switch).
+  - Add one component (e.g. Button) to confirm `npx shadcn add` places components in `src/components/ui/`.
+- **Decided:** shadcn preset `b1vv6LA2KW` (base-sera style, neutral base colour, amber primary, Noto Sans / Raleway fonts).
+- **Note:** the project is on Vite 8 and TypeScript 7, newer than most shadcn docs assume; check that the CLI handles them.
+
+### E0-4: PWA manifest and service worker
+- **Status:** Done
+- **What:** set up `vite-plugin-pwa` (Workbox) for the web app manifest and service worker, so the app is installable and loads offline.
+- **Note:** the service worker must not cache `/api/*` (PocketBase API) and its navigation fallback must exclude `/api/` and `/_/` (PocketBase admin UI). Otherwise it serves stale API data and breaks the admin UI.
+
+### E0-5: Dexie local store
+- **Status:** Done
+- **What:** set up Dexie.js (IndexedDB) as the local offline store, with `dexie-react-hooks` (`useLiveQuery`) for reading it from React.
+- **Rules:** tooling only; the tables follow the domain model (E1) and sync design (E0-6).
+
+### E0-6: Dexie and PocketBase sync
+- **Status:** Deferred (to be designed and built later)
 - **What:** sync between the local Dexie store and PocketBase, so the app works offline and changes reach the server when the connection returns.
-- **Status:** deferred; to be designed and built later.
 - **Open decisions:**
   - Record IDs generated on the client (PocketBase accepts custom 15-character `[a-z0-9]` IDs), so offline-created records keep their ID.
   - Soft deletes (a `deleted` flag), since PocketBase deletes are hard and must still sync.
   - Conflict resolution, e.g. last write wins per record using a client-set `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
   - Mechanism, e.g. a Dexie outbox pushed on app open, focus and reconnect, followed by a pull of everything changed since the last sync.
-- **Depends on:** E0 tooling (Dexie, PocketBase). Required by E3-5.
+- **Depends on:** E0-2, E0-5. Required by E3-5.
 
 ---
 
@@ -53,6 +92,7 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
 Conceptual entities as defined in the spec. Business terms (UI) and data models are kept separate; the mapping is noted on each item.
 
 ### E1-1: Fixed nutrient set
+- **Status:** Not started
 - **What:** every place that stores nutrient values uses exactly six: kcal, protein, carbs, fat, sugar, fibre.
 - **Rules:**
   - Any other nutrient coming from external databases is ignored completely.
@@ -60,6 +100,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
   - All values are metric. Imperial units are converted only when importing from databases.
 
 ### E1-2: User and UserSettings models
+- **Status:** Not started
 - **What:** a **User** with name, credentials and role (`admin` | `user`), and one **UserSettings** per User.
 - **UserSettings fields:**
   - target kcal (required)
@@ -71,6 +112,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** none.
 
 ### E1-3: FoodItem model
+- **Status:** Not started
 - **What:** backs the business term **Food**.
 - **Fields:**
   - name, basis (`per_100g` | `per_item`), kcal
@@ -81,6 +123,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E1-1, E1-2.
 
 ### E1-4: Recipe and RecipeIngredient models
+- **Status:** Not started
 - **What:**
   - **Recipe:** owner, name, portions (optional), cooked_weight_g (optional). Always private.
   - **RecipeIngredient:** recipe, name, amount, kcal plus nutrients.
@@ -88,6 +131,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E1-1, E1-2.
 
 ### E1-5: FoodLogEntry model
+- **Status:** Not started
 - **What:** backs the business term **Entry**.
 - **Fields:**
   - user, date, time, meal (nullable: Breakfast / Lunch / Dinner / Snacks), name
@@ -101,6 +145,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E1-1, E1-2.
 
 ### E1-6: ExerciseEntry and WeightEntry models
+- **Status:** Not started
 - **What:**
   - **ExerciseEntry:** user, date, name, kcal.
   - **WeightEntry:** user, date, kg.
@@ -111,6 +156,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E2: Accounts and session
 
 ### E2-1: User provisioning script
+- **Status:** Not started
 - **What:** users are created by a database script run by the owner. No signup flow, no admin screen.
 - **Context:**
   - The script sets the role (`admin` or `user`).
@@ -118,6 +164,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E1-2.
 
 ### E2-2: Login screen
+- **Status:** Not started
 - **What:** a simple login screen with long-lived tokens, so users rarely have to log in again.
 - **UX:**
   - Credentials and a login button only.
@@ -126,11 +173,13 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E2-1.
 
 ### E2-3: Logout
+- **Status:** Not started
 - **What:** logs the user out.
 - **UX:** reached from the account icon in the top corner (E3-3).
 - **Depends on:** E2-2, E3-3.
 
 ### E2-4: First-login onboarding
+- **Status:** Not started
 - **What:** the first time a user logs in, they are taken straight to Settings. There is no other onboarding.
 - **Rules:** target kcal must be set before leaving Settings. It's the only setting the home screen can't work without.
 - **Depends on:** E2-2, E4-1.
@@ -140,6 +189,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E3: App shell and navigation
 
 ### E3-1: Installable PWA for mobile and desktop
+- **Status:** Not started
 - **What:** the app works as an installable PWA on both mobile and desktop.
 - **Context:**
   - Desktop must be a first-class experience, not an afterthought. Most competitors lack one or charge for it.
@@ -147,25 +197,30 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
   - No ads, promotions, paid features or "what's new" interruptions.
 
 ### E3-2: Bottom navigation
+- **Status:** Not started
 - **What:** bottom navigation with three views: **Today · History · Library**.
 - **Depends on:** E3-1.
 
 ### E3-3: Account menu
+- **Status:** Not started
 - **What:** an account icon in the top corner, opening a menu with **Settings** and **Logout**.
 - **Depends on:** E3-1.
 
 ### E3-4: System theme
+- **Status:** Not started
 - **What:** light and dark theme that follows the system setting. There is no in-app theme switch.
 
 ### E3-5: Offline behaviour
+- **Status:** Not started
 - **What:** every feature that doesn't need the network works offline.
 - **Works offline:** quick add, Recents, own Foods, Recipes, editing, Exercise, Weigh-ins.
 - **Rules:**
   - Online-only options (database search, barcode lookup, AI Estimate) are shown as **unavailable** while offline, never failing silently.
   - Offline changes sync when the connection returns.
-- **Depends on:** E0-1.
+- **Depends on:** E0-6.
 
 ### E3-6: Desktop keyboard shortcuts
+- **Status:** Not started
 - **What:** keyboard shortcuts on desktop.
 - **Context:** which shortcuts to define is out of scope for now and will be decided when this item is worked on.
 
@@ -174,21 +229,25 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E4: Settings
 
 ### E4-1: Settings screen
+- **Status:** Not started
 - **What:** the screen that holds all user settings (E4-2 to E4-7).
 - **UX:** opened from the account menu (E3-3), and automatically at first login (E2-4).
 - **Depends on:** E1-2, E3-3.
 
 ### E4-2: Daily calorie target
+- **Status:** Not started
 - **What:** a manually entered daily kcal target. Required.
 - **Context:** the user calculates it with external tools; the app has no calculator.
 - **Depends on:** E4-1.
 
 ### E4-3: Sugar limit and fibre goal
+- **Status:** Not started
 - **What:** two optional targets: sugar (a limit) and fibre (a goal), in grams.
 - **Context:** these are the only nutrient targets. There are no protein/carbs/fat targets.
 - **Depends on:** E4-1.
 
 ### E4-4: "Exercise enabled" toggle
+- **Status:** Not started
 - **What:** one toggle that controls two things:
   - whether the Exercise section appears on Today (E5-8)
   - whether exercise kcal count toward the Target
@@ -196,14 +255,17 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E4-1.
 
 ### E4-5: Meal grouping toggle
+- **Status:** Not started
 - **What:** switches Today between **grouped mode** (Meal sections) and **flat mode** (a single list).
 - **Depends on:** E4-1.
 
 ### E4-6: Calendar tolerance
+- **Status:** Not started
 - **What:** a percentage (default 5%) used by the History calendar to decide "within range" (E14-1).
 - **Depends on:** E4-1.
 
 ### E4-7: Current weight
+- **Status:** Not started
 - **What:** a current weight field in Settings.
 - **Rules:** it shows the latest **Weigh-in**, and saving it creates a Weigh-in for today. It's the same data as History weight, not separate profile data.
 - **Depends on:** E4-1, E13-1.
@@ -213,6 +275,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E5: Today (Day view)
 
 ### E5-1: Day view and date navigation
+- **Status:** Not started
 - **What:** the home screen shows one **Day**. ‹ › arrows move between days, and tapping the date opens a date picker.
 - **Rules:**
   - Any past Day can be viewed and edited, with no confirmation needed.
@@ -220,16 +283,19 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E3-2.
 
 ### E5-2: Remaining calories
+- **Status:** Not started
 - **What:** one big number at the top: **Remaining** = Target − eaten + Exercise (Exercise only when "Exercise enabled" is on).
 - **Context:** the home screen deliberately shows nothing else: no feed, tips or charts.
 - **Depends on:** E4-2, E5-1.
 
 ### E5-3: Macro bar
+- **Status:** Not started
 - **What:** a thin protein / carbs / fat bar under Remaining, showing the Day's totals.
 - **UX:** macros must not get in the way. Keep the bar small. There are no macro targets.
 - **Depends on:** E5-1.
 
 ### E5-4: Sugar and fibre bars
+- **Status:** Not started
 - **What:** small sugar and fibre bars on Today, showing the Day's total against the limit or goal.
 - **Rules:**
   - Each bar is shown only when its target is set in Settings.
@@ -237,6 +303,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E4-3, E5-1.
 
 ### E5-5: Section header pattern
+- **Status:** Not started
 - **What:** the shared header used by every section on Today: section name, kcal subtotal and a **"+"** button that opens the add flow.
 - **UX:**
   - The "+" sits in the section header. This is the main way to add.
@@ -244,6 +311,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E5-1.
 
 ### E5-6: Grouped mode sections
+- **Status:** Not started
 - **What:** in grouped mode, Entries display under four fixed Meal sections: Breakfast / Lunch / Dinner / Snacks (**Grouped Entries**).
 - **Rules:**
   - The sections are fixed and cannot be renamed, reordered or added to.
@@ -252,6 +320,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E4-5, E5-5.
 
 ### E5-7: Unassigned section
+- **Status:** Not started
 - **What:** in grouped mode, an **Unassigned** section appears **only** when the Day has Entries with no Meal (e.g. logged while flat mode was on).
 - **Rules:**
   - It has no "+", so new Entries can't be created in it.
@@ -259,16 +328,19 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E5-6.
 
 ### E5-8: Flat mode list
+- **Status:** Not started
 - **What:** in flat mode, a single section with the same header pattern (name, subtotal, "+") lists all Entries sorted by time.
 - **Rules:** Entries added in flat mode are stored with **no Meal** (null).
 - **Depends on:** E4-5, E5-5.
 
 ### E5-9: Exercise section
+- **Status:** Not started
 - **What:** a section at the bottom of Today, shown only when "Exercise enabled" is on. It uses the same header pattern ("Exercise", kcal total, "+").
 - **UX:** lists the Day's Exercise entries. The "+" opens Add exercise (E12-1).
 - **Depends on:** E4-4, E5-5.
 
 ### E5-10: Entry row
+- **Status:** Not started
 - **What:** each Entry row shows the name, amount and kcal.
 - **UX:** Entries from an AI Estimate show a small **Estimate** icon.
 - **Depends on:** E5-6, E5-8.
@@ -278,6 +350,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E6: Entry management
 
 ### E6-1: Edit an Entry
+- **Status:** Not started
 - **What:** tapping an Entry opens its edit screen. **All** fields can be changed: name, amount, unit values (kcal plus nutrients), Meal, time and date.
 - **Rules:**
   - Changing the date moves the Entry to that Day.
@@ -287,6 +360,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E5-10, E1-5.
 
 ### E6-2: Delete an Entry with Undo
+- **Status:** Not started
 - **What:** delete a single Entry, with an **Undo** toast and no confirmation dialog.
 - **UX:**
   - Mobile: swipe on the Entry.
@@ -294,6 +368,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E5-10.
 
 ### E6-3: Multi-select mode
+- **Status:** Not started
 - **What:** select several Entries on a Day to apply bulk actions.
 - **UX:**
   - Mobile: long-press an Entry to enter selection mode, then tap others to add them.
@@ -302,14 +377,17 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E5-10.
 
 ### E6-4: Bulk delete
+- **Status:** Not started
 - **What:** delete all selected Entries, with an Undo toast.
 - **Depends on:** E6-3.
 
 ### E6-5: Bulk move to Meal
+- **Status:** Not started
 - **What:** assign all selected Entries to a chosen Meal.
 - **Depends on:** E6-3.
 
 ### E6-6: Bulk change date
+- **Status:** Not started
 - **What:** move all selected Entries to another date.
 - **Depends on:** E6-3.
 
@@ -318,6 +396,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E7: Add flow: search and logging
 
 ### E7-1: Open the add flow from a section
+- **Status:** Not started
 - **What:** a section "+" opens the add flow.
 - **Rules:**
   - From a Meal section, that Meal is preset on the new Entry.
@@ -326,6 +405,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E5-5.
 
 ### E7-2: Unified search box
+- **Status:** Not started
 - **What:** one search box that searches everything at once: **Recents**, **Recipes**, **Foods** (own and Shared), Open Food Facts and USDA.
 - **UX:**
   - You make no choice up front; you just type.
@@ -334,6 +414,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E7-1.
 
 ### E7-3: Search ranking and result line
+- **Status:** Not started
 - **What:** order and format of search results.
 - **Ranking:**
   1. Recents and Recipes (by how often you've used them)
@@ -344,6 +425,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E7-2.
 
 ### E7-4: Open Food Facts search
+- **Status:** Not started
 - **What:** search Open Food Facts and return **Database results**.
 - **Rules:**
   - Database results are not stored unless the user saves them as a Food.
@@ -352,10 +434,12 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E7-2.
 
 ### E7-5: USDA search
+- **Status:** Not started
 - **What:** search USDA and return **Database results**, with the same rules as E7-4.
 - **Depends on:** E7-2.
 
 ### E7-6: Recents
+- **Status:** Not started
 - **What:** previously logged items, available in search. They are computed from past Entries, not a stored list.
 - **Rules:**
   - Re-adding a Recent that came from a Food uses the Food's **current** values.
@@ -363,6 +447,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E7-2, E1-5.
 
 ### E7-7: Quick add
+- **Status:** Not started
 - **What:** log an Entry with only a **name and kcal**.
 - **UX:**
   - Reached from the bottom of search results, with the typed text as the name.
@@ -370,6 +455,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E7-2.
 
 ### E7-8: Amount screen
+- **Status:** Not started
 - **What:** after picking a Food, Database result, Recipe or Recent, you set how much you ate.
 - **UX:**
   - **Unit toggle:** grams / serving (when the item has serving information) / item (per-item Foods) / portion (Recipes).
@@ -382,6 +468,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E7-2.
 
 ### E7-9: Entry creation from the add flow
+- **Status:** Not started
 - **What:** logging creates a **FoodLogEntry** snapshot.
 - **Rules:**
   - Stores per-unit values **and** totals.
@@ -394,6 +481,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E8: Barcode scanning
 
 ### E8-1: Scan button in the add flow
+- **Status:** Not started
 - **What:** a scan button inside the add flow (in the search box) opens the camera to scan a barcode.
 - **UX:**
   - Mobile only; hidden on desktop.
@@ -401,17 +489,20 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E7-2.
 
 ### E8-2: Barcode lookup
+- **Status:** Not started
 - **What:** look up a scanned barcode, first among the user's own and Shared Foods (by linked barcode), then in Open Food Facts.
 - **UX:** a match opens the amount screen (E7-8).
 - **Context:** linked barcodes let users fix bad Open Food Facts entries for products they buy often.
 - **Depends on:** E8-1, E10-3, E7-4.
 
 ### E8-3: Correct an Open Food Facts result and save it as a Shared food
+- **Status:** Not started
 - **What:** when an Open Food Facts result's values are corrected, offer **"Save as shared food with this barcode"**.
 - **Rules:** the saved Food ranks above Open Food Facts in later scans and searches, so the correction applies to everyone.
 - **Depends on:** E8-2.
 
 ### E8-4: Barcode not found
+- **Status:** Not started
 - **What:** when nothing matches, offer to **create a custom Food** with the barcode already filled in.
 - **Depends on:** E8-2, E10-3.
 
@@ -420,12 +511,14 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E9: AI Estimate
 
 ### E9-1: Start an Estimate
+- **Status:** Deferred (future work)
 - **What:** from the add flow, describe a meal in text and ask the AI for a calorie estimate.
 - **UX:** reached via **"Estimate with AI"** at the bottom of search results, with the typed text as the starting prompt.
 - **Context:** an estimate is better than nothing for foods you don't know the value of.
 - **Depends on:** E7-2.
 
 ### E9-2: Estimate result with reasoning
+- **Status:** Deferred (future work)
 - **What:** the AI returns a kcal estimate together with its reasoning or breakdown, so you can see what to correct.
 - **Rules:**
   - kcal only. No macros, since they wouldn't be accurate.
@@ -433,15 +526,18 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E9-1.
 
 ### E9-3: Refine the estimate
+- **Status:** Deferred (future work)
 - **What:** reply with refinements (e.g. "the toast was buttered, large portion"), and the AI re-estimates. This can repeat as many times as needed.
 - **Depends on:** E9-2.
 
 ### E9-4: Accept the estimate
+- **Status:** Deferred (future work)
 - **What:** accepting creates **one Entry** with kcal only, is_estimate = true, and the **Estimate** icon.
 - **Rules:** the conversation is discarded. Only the values stored on the Entry remain.
 - **Depends on:** E9-3, E7-9.
 
 ### E9-5: Save an estimate as a Food
+- **Status:** Deferred (future work)
 - **What:** an optional "Save as food" checkbox on accept saves the result as a Food.
 - **Rules:** per item, private by default, is_estimate = true (it keeps the Estimate icon wherever it's used), origin = AI.
 - **Depends on:** E9-4, E10-3.
@@ -451,16 +547,19 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E10: Foods (Library)
 
 ### E10-1: Library screen with tabs
+- **Status:** Not started
 - **What:** the Library view has two tabs, **Foods** and **Recipes**.
 - **UX:** each tab has its own **"+"** to create a new item.
 - **Depends on:** E3-2.
 
 ### E10-2: Foods list and filter
+- **Status:** Not started
 - **What:** a list of Foods visible to the user (their own plus Shared ones).
 - **UX:** an optional filter: **All / Created by me / Shared**.
 - **Depends on:** E10-1.
 
 ### E10-3: Create a Food
+- **Status:** Not started
 - **What:** create a custom Food (e.g. store items you buy often and know the value of).
 - **UX:**
   - The basic form is just **name + kcal per 100 g** (or per item, via a basis choice).
@@ -469,6 +568,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E10-1, E1-3.
 
 ### E10-4: Food detail and edit
+- **Status:** Not started
 - **What:** view and edit a Food.
 - **Rules:**
   - Anyone can edit a Shared food.
@@ -477,6 +577,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E10-2.
 
 ### E10-5: Delete a Food
+- **Status:** Not started
 - **What:** delete a Food.
 - **Rules:**
   - Only the **creator** or the **admin** can delete.
@@ -484,6 +585,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E10-4.
 
 ### E10-6: Shared food pool
+- **Status:** Not started
 - **What:** Foods with is_shared = true are visible to and searchable by all users. Private Foods are visible only to their creator.
 - **Context:** all other user data (Entries, Recipes, Exercise, Weigh-ins, Settings) is private to each person.
 - **Depends on:** E10-3.
@@ -493,10 +595,12 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E11: Recipes
 
 ### E11-1: Recipes list
+- **Status:** Not started
 - **What:** the Recipes tab in Library lists the user's Recipes. Recipes are always private.
 - **Depends on:** E10-1.
 
 ### E11-2: Create and edit a Recipe
+- **Status:** Not started
 - **What:** create or edit a Recipe with a name and ingredients.
 - **UX:**
   - Ingredients are added through the same search as the add flow: Foods, Database results and Recents.
@@ -508,16 +612,19 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E11-1, E7-2, E1-4.
 
 ### E11-3: Portions and cooked weight
+- **Status:** Not started
 - **What:** a Recipe can define **number of portions**, **cooked weight in grams**, or both.
 - **Context:** cooked weight is more accurate for home cooking (weigh your plate and log the grams), since raw and cooked weights differ and portions are rarely equal.
 - **Depends on:** E11-2.
 
 ### E11-4: Log a Recipe
+- **Status:** Not started
 - **What:** Recipes appear in add-flow search (with a Recipe source tag, ranked with Recents) and are logged through the amount screen.
 - **UX:** units are **portion**, and **grams** when cooked weight is set.
 - **Depends on:** E11-3, E7-3, E7-8.
 
 ### E11-5: Save selected Entries as a Recipe
+- **Status:** Not started
 - **What:** a bulk action that creates a new Recipe from the selected Entries. This covers ad-hoc meals logged as separate items.
 - **Rules:** the original Entries stay **untouched**. No replacing and no merging, since the meal was logged accurately.
 - **UX:** the user can set portions or cooked weight for the new Recipe.
@@ -528,6 +635,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E12: Exercise
 
 ### E12-1: Add exercise
+- **Status:** Not started
 - **What:** log Exercise with just a **name and kcal burned**, from the Exercise section's "+".
 - **Context:**
   - No AI estimate for exercise (the user has a sport watch).
@@ -540,6 +648,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E13: Weight
 
 ### E13-1: Log a Weigh-in from History
+- **Status:** Not started
 - **What:** a small **"+"** on the History screen logs a **Weigh-in** (date + kg).
 - **Context:** weight is not the main focus, so there is nothing for it on Today. The Settings current weight field (E4-7) uses the same data.
 - **Depends on:** E14-1, E1-6.
@@ -549,10 +658,12 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 ## E14: History
 
 ### E14-1: History screen
+- **Status:** Not started
 - **What:** the History view, holding the calendar, charts, 7-day average and the Weigh-in "+".
 - **Depends on:** E3-2.
 
 ### E14-2: Colour-coded calendar
+- **Status:** Not started
 - **What:** a calendar where each Day is coloured:
   - **Green:** within range (at or under Target × (1 + tolerance))
   - **Red:** exceeded
@@ -564,17 +675,21 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Depends on:** E14-1, E4-6.
 
 ### E14-3: Open a Day from the calendar
+- **Status:** Not started
 - **What:** tapping a date in the calendar opens that Day in the Day view.
 - **Depends on:** E14-2, E5-1.
 
 ### E14-4: Daily calorie bar chart
+- **Status:** Not started
 - **What:** a bar chart of daily calorie intake with the **Target line**.
 - **Depends on:** E14-1.
 
 ### E14-5: Weight trend chart
+- **Status:** Not started
 - **What:** a weight trend line from Weigh-ins.
 - **Depends on:** E14-1, E13-1.
 
 ### E14-6: 7-day average
+- **Status:** Not started
 - **What:** a single number: the average daily kcal over the last 7 days.
 - **Depends on:** E14-1.

@@ -35,7 +35,8 @@ Web-hosted calorie tracker. PWA (installable, works offline) with first-class su
 Read the relevant doc before working on a feature, screen, or domain model it covers.
 
 - `docs/calorie-tracker-spec.md` — **Product spec.** Business glossary (the bold terms are canonical), conceptual data model, navigation and global behaviour, and the flows for Today, the add flow, Foods and Recipes (Library), and History. Reference it when deciding what a feature should do or what a term means.
-- `docs/calorie-tracker-work-items.md` — **Work items.** Epics E1–E14 (domain model through History) with Rules/UX, and Depends on sections. Reference it when picking up or scoping a task, and check an item's dependencies before starting it. Derived from the spec, so the spec wins on conflicts.
+- `docs/calorie-tracker-work-items.md` — **Work items and progress tracker.** Epics E0–E14 (project setup through History) with Rules/UX, and Depends on sections. Reference it when picking up or scoping a task, and check an item's dependencies before starting it. Derived from the spec, so the spec wins on conflicts.
+  - **Progress is tracked in this file.** Each work item has a Status line (Not started / In progress / Done / Deferred) and the Epics table shows each epic's status and done count. When you start, finish or defer an item, update its Status line and its epic's row in the same change. The legend is at the top of the file.
 
 ## Git workflow
 
