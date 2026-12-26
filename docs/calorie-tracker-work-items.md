@@ -18,14 +18,14 @@ When an item's status changes, update its Status line and its epic's row in the 
 
 | Epic | Name | Status | Done |
 |---|---|---|---|
-| E0 | Project setup | In progress | 8/9 |
+| E0 | Project setup | Done | 9/9 |
 | E1 | Domain model | Done | 6/6 |
-| E2 | Accounts and session | Not started | 0/4 |
-| E3 | App shell and navigation | Not started | 0/6 |
-| E4 | Settings | Not started | 0/7 |
-| E5 | Today (Day view) | Not started | 0/10 |
+| E2 | Accounts and session | In progress | 0/4 |
+| E3 | App shell and navigation | In progress | 0/6 |
+| E4 | Settings | In progress | 0/7 |
+| E5 | Today (Day view) | In progress | 0/10 |
 | E6 | Entry management | Not started | 0/6 |
-| E7 | Add flow: search and logging | Not started | 0/9 |
+| E7 | Add flow: search and logging | In progress | 0/9 |
 | E8 | Barcode scanning | Not started | 0/4 |
 | E9 | AI Estimate | Deferred | 0/5 |
 | E10 | Foods (Library) | Not started | 0/6 |
@@ -76,16 +76,23 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
 - **Rules:** tooling only; the tables follow the domain model (E1) and sync design (E0-6).
 
 ### E0-6: Dexie and PocketBase sync
-- **Status:** Deferred (to be designed and built later)
+- **Status:** Done
 - **What:** sync between the local Dexie store and PocketBase, so the app works offline and changes reach the server when the connection returns.
-- **Decided:** every synced model gets its sync fields in E1, so the tables don't need migrating later (see "Sync fields" in `database_er.md`):
-  - Record IDs generated on the client (PocketBase accepts custom 15-character `[a-z0-9]` IDs), so offline-created records keep their ID.
-  - Soft deletes (a `deleted` flag), since PocketBase deletes are hard and must still sync.
-  - A client-set `client_updated_at`.
-- **Open decisions:**
-  - Conflict resolution, e.g. last write wins per record using `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
-  - Mechanism, e.g. a Dexie outbox pushed on app open, focus and reconnect, followed by a pull of everything changed since the last sync.
-  - When a Shared food is made private, other users can no longer read it, so a pull won't tell their devices to remove it.
+- **How it works** (`src/lib/sync.ts`):
+  - Screens read from Dexie (`currentDb()` with `useLiveQuery`) and change data only through `src/lib/records.ts`, which writes the record and an outbox item together.
+  - A sync pulls everything changed on the server since the last pull, then pushes the outbox. Whole records are sent.
+  - It runs about a second after a local change, on app start, login, focus and reconnect. There is no realtime connection.
+- **Rules:**
+  - The latest edit wins per record, by `client_updated_at`. The API rules enforce it, so a device that was offline can't overwrite a newer change.
+  - Record IDs are generated on the client. The `user_settings` record uses the user's ID, so there is only ever one.
+  - Deletes are soft (`deleted`), so they sync like any other change.
+  - A Shared food can't be made private again, because other devices could no longer read it and would never learn to remove it.
+  - Each account has its own local database on a device. Logging out keeps unsynced changes until that account logs in again.
+  - A record the server refuses stays in the outbox and is retried; it doesn't block others.
+- **Notes:**
+  - "Latest" depends on device clocks, so a device with a wrong clock can win or lose a conflict it shouldn't.
+  - Pulls rely on the server clock moving forward. The Pi may have no battery-backed clock, so its PocketBase service must start only after the time is synced (`After=time-sync.target`, with a service that waits for it).
+  - Records hard-deleted in the PocketBase dashboard are not removed from devices. Set `deleted` instead.
 - **Depends on:** E0-2, E0-5. Required by E3-5.
 
 ### E0-7: Users collection auth configuration
@@ -105,7 +112,7 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
   - On app start and when the network returns, the token is refreshed. Offline or an unreachable server never logs the user out; only a server rejection (401/403/404) does.
   - Exposes `useUser()`, `login()`, `logout()`, `refreshAuth()`.
   - After login, the user returns to the page they were headed to (default `/`); a signed-in user visiting `/login` is sent there too.
-  - `src/pages/login` is a basic placeholder form; E2-2 covers the full login screen.
+  - The login screen itself is E2-2.
 - **Depends on:** E0-2, E0-7. Used by E2-2, E2-3.
 
 ### E0-9: Client-side routing
@@ -192,32 +199,38 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E2: Accounts and session
 
 ### E2-1: User provisioning script
-- **Status:** Not started
+- **Status:** In progress
 - **What:** users are created by a database script run by the owner. No signup flow, no admin screen.
+- **Includes:** a PocketBase console command, `user`, in `pocketbase/pb_hooks/user_command.pb.js`. The server can stay running.
+  - `npm run pb -- user create <email> <name> [--role admin]`
+  - `npm run pb -- user update <email> [--email …] [--name …] [--role …] [--reset-password]`
+  - `npm run pb -- user list`
+  - Passwords are generated and printed once. Changing a password or email logs the user out everywhere.
 - **Context:**
   - The script sets the role (`admin` or `user`).
   - Users cannot change their password at this stage.
 - **Depends on:** E1-2.
 
 ### E2-2: Login screen
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a simple login screen with long-lived tokens, so users rarely have to log in again.
 - **UX:**
-  - Credentials and a login button only.
+  - The app name (no logo), credentials and a login button only.
+  - Wrong credentials and an unreachable server show different messages.
   - No signup and no password reset links.
   - Accounts must never get in the way of logging food.
 - **Depends on:** E2-1, E0-8.
 
 ### E2-3: Logout
-- **Status:** Not started
+- **Status:** In progress
 - **What:** logs the user out.
 - **UX:** reached from the account icon in the top corner (E3-3).
 - **Depends on:** E2-2, E3-3.
 
 ### E2-4: First-login onboarding
-- **Status:** Not started
+- **Status:** In progress
 - **What:** the first time a user logs in, they are taken straight to Settings. There is no other onboarding.
-- **Rules:** target kcal must be set before leaving Settings. It's the only setting the home screen can't work without.
+- **Rules:** target kcal must be set before leaving Settings. It's the only setting the home screen can't work without. "First time" means no settings record exists after the first pull has finished (`sync_cursors` has a `user_settings` row).
 - **Depends on:** E2-2, E4-1.
 
 ---
@@ -232,13 +245,15 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
   - English UI, metric units only.
   - No ads, promotions, paid features or "what's new" interruptions.
 
-### E3-2: Bottom navigation
-- **Status:** Not started
-- **What:** bottom navigation with three views: **Today · History · Library**.
+### E3-2: Main navigation
+- **Status:** In progress
+- **What:** navigation with three views: **Today · History · Library**.
+- **UX:** a bar at the bottom on phones; on desktop the links sit in the top bar.
+- **Includes:** `AppLayout`, the layout route for all signed-in screens, with placeholder pages for the three views and Settings.
 - **Depends on:** E3-1, E0-9.
 
 ### E3-3: Account menu
-- **Status:** Not started
+- **Status:** In progress
 - **What:** an account icon in the top corner, opening a menu with **Settings** and **Logout**.
 - **Depends on:** E3-1.
 
@@ -265,38 +280,38 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E4: Settings
 
 ### E4-1: Settings screen
-- **Status:** Not started
+- **Status:** In progress
 - **What:** the screen that holds all user settings (E4-2 to E4-7).
-- **UX:** opened from the account menu (E3-3), and automatically at first login (E2-4).
+- **UX:** opened from the account menu (E3-3), and automatically at first login (E2-4). One form with a Save button.
 - **Depends on:** E1-2, E3-3.
 
 ### E4-2: Daily calorie target
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a manually entered daily kcal target. Required.
 - **Context:** the user calculates it with external tools; the app has no calculator.
 - **Depends on:** E4-1.
 
 ### E4-3: Sugar limit and fibre goal
-- **Status:** Not started
+- **Status:** In progress
 - **What:** two optional targets: sugar (a limit) and fibre (a goal), in grams.
 - **Context:** these are the only nutrient targets. There are no protein/carbs/fat targets.
 - **Depends on:** E4-1.
 
 ### E4-4: "Exercise enabled" toggle
-- **Status:** Not started
-- **What:** one toggle that controls two things:
+- **Status:** In progress
+- **What:** one toggle, off by default, that controls two things:
   - whether the Exercise section appears on Today (E5-8)
   - whether exercise kcal count toward the Target
 - **Rules:** when enabled, exercise **always** counts toward the Target. There is no separate "counts toward target" option.
 - **Depends on:** E4-1.
 
 ### E4-5: Meal grouping toggle
-- **Status:** Not started
-- **What:** switches Today between **grouped mode** (Meal sections) and **flat mode** (a single list).
+- **Status:** In progress
+- **What:** switches Today between **grouped mode** (Meal sections, the default) and **flat mode** (a single list).
 - **Depends on:** E4-1.
 
 ### E4-6: Calendar tolerance
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a percentage (default 5%) used by the History calendar to decide "within range" (E14-1).
 - **Depends on:** E4-1.
 
@@ -311,27 +326,27 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E5: Today (Day view)
 
 ### E5-1: Day view and date navigation
-- **Status:** Not started
-- **What:** the home screen shows one **Day**. ‹ › arrows move between days, and tapping the date opens a date picker.
+- **Status:** In progress
+- **What:** the home screen shows one **Day**. ‹ › arrows move between days, and tapping the date opens a date picker. Another Day than today has the address `/?date=YYYY-MM-DD`.
 - **Rules:**
   - Any past Day can be viewed and edited, with no confirmation needed.
   - Changes to past Days update History charts and the calendar accordingly.
 - **Depends on:** E3-2.
 
 ### E5-2: Remaining calories
-- **Status:** Not started
+- **Status:** In progress
 - **What:** one big number at the top: **Remaining** = Target − eaten + Exercise (Exercise only when "Exercise enabled" is on).
 - **Context:** the home screen deliberately shows nothing else: no feed, tips or charts.
 - **Depends on:** E4-2, E5-1.
 
 ### E5-3: Macro bar
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a thin protein / carbs / fat bar under Remaining, showing the Day's totals.
 - **UX:** macros must not get in the way. Keep the bar small. There are no macro targets.
 - **Depends on:** E5-1.
 
 ### E5-4: Sugar and fibre bars
-- **Status:** Not started
+- **Status:** In progress
 - **What:** small sugar and fibre bars on Today, showing the Day's total against the limit or goal.
 - **Rules:**
   - Each bar is shown only when its target is set in Settings.
@@ -339,7 +354,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-3, E5-1.
 
 ### E5-5: Section header pattern
-- **Status:** Not started
+- **Status:** In progress
 - **What:** the shared header used by every section on Today: section name, kcal subtotal and a **"+"** button that opens the add flow.
 - **UX:**
   - The "+" sits in the section header. This is the main way to add.
@@ -347,7 +362,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E5-1.
 
 ### E5-6: Grouped mode sections
-- **Status:** Not started
+- **Status:** In progress
 - **What:** in grouped mode, Entries display under four fixed Meal sections: Breakfast / Lunch / Dinner / Snacks (**Grouped Entries**).
 - **Rules:**
   - The sections are fixed and cannot be renamed, reordered or added to.
@@ -356,7 +371,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-5, E5-5.
 
 ### E5-7: Unassigned section
-- **Status:** Not started
+- **Status:** In progress
 - **What:** in grouped mode, an **Unassigned** section appears **only** when the Day has Entries with no Meal (e.g. logged while flat mode was on).
 - **Rules:**
   - It has no "+", so new Entries can't be created in it.
@@ -364,7 +379,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E5-6.
 
 ### E5-8: Flat mode list
-- **Status:** Not started
+- **Status:** In progress
 - **What:** in flat mode, a single section with the same header pattern (name, subtotal, "+") lists all Entries sorted by time.
 - **Rules:** Entries added in flat mode are stored with **no Meal** (null).
 - **Depends on:** E4-5, E5-5.
@@ -376,7 +391,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-4, E5-5.
 
 ### E5-10: Entry row
-- **Status:** Not started
+- **Status:** In progress
 - **What:** each Entry row shows the name, amount and kcal.
 - **UX:** Entries from an AI Estimate show a small **Estimate** icon.
 - **Depends on:** E5-6, E5-8.
@@ -432,8 +447,8 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E7: Add flow: search and logging
 
 ### E7-1: Open the add flow from a section
-- **Status:** Not started
-- **What:** a section "+" opens the add flow.
+- **Status:** In progress
+- **What:** a section "+" opens the add flow, at `/add?date=…&meal=…`. Until search exists (E7-2), it shows Quick add (E7-7) directly.
 - **Rules:**
   - From a Meal section, that Meal is preset on the new Entry.
   - From the flat-mode header, the Entry gets no Meal.
@@ -483,7 +498,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E7-2, E1-5.
 
 ### E7-7: Quick add
-- **Status:** Not started
+- **Status:** In progress
 - **What:** log an Entry with only a **name and kcal**.
 - **UX:**
   - Reached from the bottom of search results, with the typed text as the name.
@@ -600,7 +615,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **UX:**
   - The basic form is just **name + kcal per 100 g** (or per item, via a basis choice).
   - An expandable section holds the optional fields: protein, carbs, fat, sugar, fibre, serving size, barcode.
-  - A **Share** toggle, on by default for per-100 g Foods and off by default for per-item Foods.
+  - A **Share** toggle, on by default for per-100 g Foods and off by default for per-item Foods. A Shared food can't be made private again (E0-6), so the toggle is only available while the Food is private.
 - **Depends on:** E10-1, E1-3.
 
 ### E10-4: Food detail and edit

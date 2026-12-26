@@ -26,7 +26,7 @@
 ## 2. Data model (conceptual)
 
 - **User**: name, credentials, role (admin/user). Created by script; long-lived login.
-- **UserSettings**: target kcal (required), sugar limit, fibre goal, exercise_enabled, meal_grouping, calendar_tolerance_pct (default 5).
+- **UserSettings**: target kcal (required), sugar limit, fibre goal, exercise_enabled (default off), meal_grouping (default on), calendar_tolerance_pct (default 5).
 - **FoodItem**:
   - name, basis (`per_100g` | `per_item`), kcal
   - optional: protein, carbs, fat, sugar, fibre, serving size (g), barcode
@@ -49,12 +49,13 @@
 
 ## 3. Navigation and global behaviour
 
-- Bottom nav: **Today · History · Library**.
+- Main navigation: **Today · History · Library**. A bar at the bottom on phones, part of the top bar on desktop.
 - An account icon in the top corner opens Settings and Logout.
 - First login opens Settings, and the Target must be set before leaving.
 - **Settings:** target kcal, sugar limit (optional), fibre goal (optional), Exercise enabled, Meal grouping, calendar tolerance %, current weight.
 - The theme follows the system setting.
 - Desktop gets keyboard shortcuts; defining them is deferred.
+- **Sync:** changes are saved on the device first and synced when possible. If the same record was changed on two devices, the latest edit wins.
 - **Offline:** everything that doesn't need the network works. Database search, scanning lookups and the AI show as unavailable when offline.
 
 ## 4. Today
@@ -114,7 +115,7 @@
 
 **Foods:**
 - The basic form is name plus kcal per 100 g (or per item). Macros, sugar, fibre, serving size and barcode sit in an expandable section.
-- Sharing is on by default for per-100 g Foods and off for per-item ones.
+- Sharing is on by default for per-100 g Foods and off for per-item ones. A Shared food can't be made private again, only deleted.
 - Anyone can edit a Shared food. Small text shows who created it, who last edited it, and when.
 - The creator and the admin can delete a Food.
 
