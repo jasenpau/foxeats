@@ -20,12 +20,12 @@ When an item's status changes, update its Status line and its epic's row in the 
 |---|---|---|---|
 | E0 | Project setup | Done | 9/9 |
 | E1 | Domain model | Done | 6/6 |
-| E2 | Accounts and session | In progress | 0/4 |
-| E3 | App shell and navigation | In progress | 0/6 |
-| E4 | Settings | In progress | 0/7 |
-| E5 | Today (Day view) | In progress | 0/10 |
+| E2 | Accounts and session | Done | 4/4 |
+| E3 | App shell and navigation | In progress | 2/6 |
+| E4 | Settings | In progress | 6/7 |
+| E5 | Today (Day view) | In progress | 9/10 |
 | E6 | Entry management | Not started | 0/6 |
-| E7 | Add flow: search and logging | In progress | 0/9 |
+| E7 | Add flow: search and logging | In progress | 2/9 |
 | E8 | Barcode scanning | Not started | 0/4 |
 | E9 | AI Estimate | Deferred | 0/5 |
 | E10 | Foods (Library) | Not started | 0/6 |
@@ -199,7 +199,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E2: Accounts and session
 
 ### E2-1: User provisioning script
-- **Status:** In progress
+- **Status:** Done
 - **What:** users are created by a database script run by the owner. No signup flow, no admin screen.
 - **Includes:** a PocketBase console command, `user`, in `pocketbase/pb_hooks/user_command.pb.js`. The server can stay running.
   - `npm run pb -- user create <email> <name> [--role admin]`
@@ -212,7 +212,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-2.
 
 ### E2-2: Login screen
-- **Status:** In progress
+- **Status:** Done
 - **What:** a simple login screen with long-lived tokens, so users rarely have to log in again.
 - **UX:**
   - The app name (no logo), credentials and a login button only.
@@ -222,13 +222,13 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E2-1, E0-8.
 
 ### E2-3: Logout
-- **Status:** In progress
+- **Status:** Done
 - **What:** logs the user out.
 - **UX:** reached from the account icon in the top corner (E3-3).
 - **Depends on:** E2-2, E3-3.
 
 ### E2-4: First-login onboarding
-- **Status:** In progress
+- **Status:** Done
 - **What:** the first time a user logs in, they are taken straight to Settings. There is no other onboarding.
 - **Rules:** target kcal must be set before leaving Settings. It's the only setting the home screen can't work without. "First time" means no settings record exists after the first pull has finished (`sync_cursors` has a `user_settings` row).
 - **Depends on:** E2-2, E4-1.
@@ -246,14 +246,14 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
   - No ads, promotions, paid features or "what's new" interruptions.
 
 ### E3-2: Main navigation
-- **Status:** In progress
+- **Status:** Done
 - **What:** navigation with three views: **Today · History · Library**.
 - **UX:** a bar at the bottom on phones; on desktop the links sit in the top bar.
 - **Includes:** `AppLayout`, the layout route for all signed-in screens, with placeholder pages for the three views and Settings.
 - **Depends on:** E3-1, E0-9.
 
 ### E3-3: Account menu
-- **Status:** In progress
+- **Status:** Done
 - **What:** an account icon in the top corner, opening a menu with **Settings** and **Logout**.
 - **Depends on:** E3-1.
 
@@ -280,25 +280,25 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E4: Settings
 
 ### E4-1: Settings screen
-- **Status:** In progress
+- **Status:** Done
 - **What:** the screen that holds all user settings (E4-2 to E4-7).
 - **UX:** opened from the account menu (E3-3), and automatically at first login (E2-4). One form with a Save button.
 - **Depends on:** E1-2, E3-3.
 
 ### E4-2: Daily calorie target
-- **Status:** In progress
+- **Status:** Done
 - **What:** a manually entered daily kcal target. Required.
 - **Context:** the user calculates it with external tools; the app has no calculator.
 - **Depends on:** E4-1.
 
 ### E4-3: Sugar limit and fibre goal
-- **Status:** In progress
+- **Status:** Done
 - **What:** two optional targets: sugar (a limit) and fibre (a goal), in grams.
 - **Context:** these are the only nutrient targets. There are no protein/carbs/fat targets.
 - **Depends on:** E4-1.
 
 ### E4-4: "Exercise enabled" toggle
-- **Status:** In progress
+- **Status:** Done
 - **What:** one toggle, off by default, that controls two things:
   - whether the Exercise section appears on Today (E5-8)
   - whether exercise kcal count toward the Target
@@ -306,12 +306,12 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-1.
 
 ### E4-5: Meal grouping toggle
-- **Status:** In progress
+- **Status:** Done
 - **What:** switches Today between **grouped mode** (Meal sections, the default) and **flat mode** (a single list).
 - **Depends on:** E4-1.
 
 ### E4-6: Calendar tolerance
-- **Status:** In progress
+- **Status:** Done
 - **What:** a percentage (default 5%) used by the History calendar to decide "within range" (E14-1).
 - **Depends on:** E4-1.
 
@@ -326,7 +326,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E5: Today (Day view)
 
 ### E5-1: Day view and date navigation
-- **Status:** In progress
+- **Status:** Done
 - **What:** the home screen shows one **Day**. ‹ › arrows move between days, and tapping the date opens a date picker. Another Day than today has the address `/?date=YYYY-MM-DD`.
 - **Rules:**
   - Any past Day can be viewed and edited, with no confirmation needed.
@@ -334,19 +334,19 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E3-2.
 
 ### E5-2: Remaining calories
-- **Status:** In progress
+- **Status:** Done
 - **What:** one big number at the top: **Remaining** = Target − eaten + Exercise (Exercise only when "Exercise enabled" is on).
 - **Context:** the home screen deliberately shows nothing else: no feed, tips or charts.
 - **Depends on:** E4-2, E5-1.
 
 ### E5-3: Macro bar
-- **Status:** In progress
+- **Status:** Done
 - **What:** a thin protein / carbs / fat bar under Remaining, showing the Day's totals.
 - **UX:** macros must not get in the way. Keep the bar small. There are no macro targets.
 - **Depends on:** E5-1.
 
 ### E5-4: Sugar and fibre bars
-- **Status:** In progress
+- **Status:** Done
 - **What:** small sugar and fibre bars on Today, showing the Day's total against the limit or goal.
 - **Rules:**
   - Each bar is shown only when its target is set in Settings.
@@ -354,7 +354,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-3, E5-1.
 
 ### E5-5: Section header pattern
-- **Status:** In progress
+- **Status:** Done
 - **What:** the shared header used by every section on Today: section name, kcal subtotal and a **"+"** button that opens the add flow.
 - **UX:**
   - The "+" sits in the section header. This is the main way to add.
@@ -362,7 +362,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E5-1.
 
 ### E5-6: Grouped mode sections
-- **Status:** In progress
+- **Status:** Done
 - **What:** in grouped mode, Entries display under four fixed Meal sections: Breakfast / Lunch / Dinner / Snacks (**Grouped Entries**).
 - **Rules:**
   - The sections are fixed and cannot be renamed, reordered or added to.
@@ -371,7 +371,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-5, E5-5.
 
 ### E5-7: Unassigned section
-- **Status:** In progress
+- **Status:** Done
 - **What:** in grouped mode, an **Unassigned** section appears **only** when the Day has Entries with no Meal (e.g. logged while flat mode was on).
 - **Rules:**
   - It has no "+", so new Entries can't be created in it.
@@ -379,7 +379,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E5-6.
 
 ### E5-8: Flat mode list
-- **Status:** In progress
+- **Status:** Done
 - **What:** in flat mode, a single section with the same header pattern (name, subtotal, "+") lists all Entries sorted by time.
 - **Rules:** Entries added in flat mode are stored with **no Meal** (null).
 - **Depends on:** E4-5, E5-5.
@@ -391,7 +391,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-4, E5-5.
 
 ### E5-10: Entry row
-- **Status:** In progress
+- **Status:** Done
 - **What:** each Entry row shows the name, amount and kcal.
 - **UX:** Entries from an AI Estimate show a small **Estimate** icon.
 - **Depends on:** E5-6, E5-8.
@@ -447,7 +447,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E7: Add flow: search and logging
 
 ### E7-1: Open the add flow from a section
-- **Status:** In progress
+- **Status:** Done
 - **What:** a section "+" opens the add flow, at `/add?date=…&meal=…`. Until search exists (E7-2), it shows Quick add (E7-7) directly.
 - **Rules:**
   - From a Meal section, that Meal is preset on the new Entry.
@@ -498,7 +498,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E7-2, E1-5.
 
 ### E7-7: Quick add
-- **Status:** In progress
+- **Status:** Done
 - **What:** log an Entry with only a **name and kcal**.
 - **UX:**
   - Reached from the bottom of search results, with the typed text as the name.
