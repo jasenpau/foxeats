@@ -18,7 +18,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 
 | Epic | Name | Status | Done |
 |---|---|---|---|
-| E0 | Project setup | In progress | 8/9 |
+| E0 | Project setup | Done | 9/9 |
 | E1 | Domain model | Done | 6/6 |
 | E2 | Accounts and session | Not started | 0/4 |
 | E3 | App shell and navigation | Not started | 0/6 |
@@ -76,7 +76,7 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
 - **Rules:** tooling only; the tables follow the domain model (E1) and sync design (E0-6).
 
 ### E0-6: Dexie and PocketBase sync
-- **Status:** In progress
+- **Status:** Done
 - **What:** sync between the local Dexie store and PocketBase, so the app works offline and changes reach the server when the connection returns.
 - **How it works** (`src/lib/sync.ts`):
   - Screens read from Dexie (`currentDb()` with `useLiveQuery`) and change data only through `src/lib/records.ts`, which writes the record and an outbox item together.
