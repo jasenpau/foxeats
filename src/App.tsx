@@ -1,23 +1,23 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { AppLayout } from '@/components/app-layout'
 import { AuthGate } from '@/components/auth-gate'
-import { Button } from '@/components/ui/button'
-import { logout } from '@/lib/auth'
+import HistoryPage from '@/pages/history'
+import LibraryPage from '@/pages/library'
 import LoginPage from '@/pages/login'
-
-function Home() {
-  return (
-    <main className="p-4">
-      <Button onClick={logout}>Logout</Button>
-    </main>
-  )
-}
+import SettingsPage from '@/pages/settings'
+import TodayPage from '@/pages/today'
 
 function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<AuthGate />}>
-        <Route path="/" element={<Home />} />
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<TodayPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
       </Route>
       {/* Unknown paths go home (or to /login when signed out). */}
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -65,7 +65,7 @@
       let record
       try {
         record = $app.findAuthRecordByEmail("users", args[0])
-      } catch (_) {
+      } catch {
         throw new Error(`no user with email ${args[0]}`)
       }
       changes.forEach((name) => record.set(name, flags.getString(name)))

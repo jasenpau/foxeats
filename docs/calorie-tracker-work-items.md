@@ -21,7 +21,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 | E0 | Project setup | Done | 9/9 |
 | E1 | Domain model | Done | 6/6 |
 | E2 | Accounts and session | In progress | 0/4 |
-| E3 | App shell and navigation | Not started | 0/6 |
+| E3 | App shell and navigation | In progress | 0/6 |
 | E4 | Settings | Not started | 0/7 |
 | E5 | Today (Day view) | Not started | 0/10 |
 | E6 | Entry management | Not started | 0/6 |
@@ -222,7 +222,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E2-1, E0-8.
 
 ### E2-3: Logout
-- **Status:** Not started
+- **Status:** In progress
 - **What:** logs the user out.
 - **UX:** reached from the account icon in the top corner (E3-3).
 - **Depends on:** E2-2, E3-3.
@@ -245,13 +245,15 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
   - English UI, metric units only.
   - No ads, promotions, paid features or "what's new" interruptions.
 
-### E3-2: Bottom navigation
-- **Status:** Not started
-- **What:** bottom navigation with three views: **Today · History · Library**.
+### E3-2: Main navigation
+- **Status:** In progress
+- **What:** navigation with three views: **Today · History · Library**.
+- **UX:** a bar at the bottom on phones; on desktop the links sit in the top bar.
+- **Includes:** `AppLayout`, the layout route for all signed-in screens, with placeholder pages for the three views and Settings.
 - **Depends on:** E3-1, E0-9.
 
 ### E3-3: Account menu
-- **Status:** Not started
+- **Status:** In progress
 - **What:** an account icon in the top corner, opening a menu with **Settings** and **Logout**.
 - **Depends on:** E3-1.
 

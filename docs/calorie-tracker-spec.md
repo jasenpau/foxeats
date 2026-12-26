@@ -49,7 +49,7 @@
 
 ## 3. Navigation and global behaviour
 
-- Bottom nav: **Today · History · Library**.
+- Main navigation: **Today · History · Library**. A bar at the bottom on phones, part of the top bar on desktop.
 - An account icon in the top corner opens Settings and Logout.
 - First login opens Settings, and the Target must be set before leaving.
 - **Settings:** target kcal, sugar limit (optional), fibre goal (optional), Exercise enabled, Meal grouping, calendar tolerance %, current weight.
