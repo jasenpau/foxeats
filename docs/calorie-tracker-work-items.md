@@ -76,16 +76,23 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
 - **Rules:** tooling only; the tables follow the domain model (E1) and sync design (E0-6).
 
 ### E0-6: Dexie and PocketBase sync
-- **Status:** Deferred (to be designed and built later)
+- **Status:** In progress
 - **What:** sync between the local Dexie store and PocketBase, so the app works offline and changes reach the server when the connection returns.
-- **Decided:** every synced model gets its sync fields in E1, so the tables don't need migrating later (see "Sync fields" in `database_er.md`):
-  - Record IDs generated on the client (PocketBase accepts custom 15-character `[a-z0-9]` IDs), so offline-created records keep their ID.
-  - Soft deletes (a `deleted` flag), since PocketBase deletes are hard and must still sync.
-  - A client-set `client_updated_at`.
-- **Open decisions:**
-  - Conflict resolution, e.g. last write wins per record using `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
-  - Mechanism, e.g. a Dexie outbox pushed on app open, focus and reconnect, followed by a pull of everything changed since the last sync.
-  - When a Shared food is made private, other users can no longer read it, so a pull won't tell their devices to remove it.
+- **How it works** (`src/lib/sync.ts`):
+  - Screens read from Dexie (`currentDb()` with `useLiveQuery`) and change data only through `src/lib/records.ts`, which writes the record and an outbox item together.
+  - A sync pulls everything changed on the server since the last pull, then pushes the outbox. Whole records are sent.
+  - It runs about a second after a local change, on app start, login, focus and reconnect. There is no realtime connection.
+- **Rules:**
+  - The latest edit wins per record, by `client_updated_at`. The API rules enforce it, so a device that was offline can't overwrite a newer change.
+  - Record IDs are generated on the client. The `user_settings` record uses the user's ID, so there is only ever one.
+  - Deletes are soft (`deleted`), so they sync like any other change.
+  - A Shared food can't be made private again, because other devices could no longer read it and would never learn to remove it.
+  - Each account has its own local database on a device. Logging out keeps unsynced changes until that account logs in again.
+  - A record the server refuses stays in the outbox and is retried; it doesn't block others.
+- **Notes:**
+  - "Latest" depends on device clocks, so a device with a wrong clock can win or lose a conflict it shouldn't.
+  - Pulls rely on the server clock moving forward. The Pi may have no battery-backed clock, so its PocketBase service must start only after the time is synced (`After=time-sync.target`, with a service that waits for it).
+  - Records hard-deleted in the PocketBase dashboard are not removed from devices. Set `deleted` instead.
 - **Depends on:** E0-2, E0-5. Required by E3-5.
 
 ### E0-7: Users collection auth configuration
@@ -217,7 +224,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ### E2-4: First-login onboarding
 - **Status:** Not started
 - **What:** the first time a user logs in, they are taken straight to Settings. There is no other onboarding.
-- **Rules:** target kcal must be set before leaving Settings. It's the only setting the home screen can't work without.
+- **Rules:** target kcal must be set before leaving Settings. It's the only setting the home screen can't work without. "First time" means no settings record exists after the first pull has finished (`sync_cursors` has a `user_settings` row).
 - **Depends on:** E2-2, E4-1.
 
 ---
@@ -600,7 +607,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **UX:**
   - The basic form is just **name + kcal per 100 g** (or per item, via a basis choice).
   - An expandable section holds the optional fields: protein, carbs, fat, sugar, fibre, serving size, barcode.
-  - A **Share** toggle, on by default for per-100 g Foods and off by default for per-item Foods.
+  - A **Share** toggle, on by default for per-100 g Foods and off by default for per-item Foods. A Shared food can't be made private again (E0-6), so the toggle is only available while the Food is private.
 - **Depends on:** E10-1, E1-3.
 
 ### E10-4: Food detail and edit

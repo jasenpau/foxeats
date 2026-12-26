@@ -55,6 +55,7 @@
 - **Settings:** target kcal, sugar limit (optional), fibre goal (optional), Exercise enabled, Meal grouping, calendar tolerance %, current weight.
 - The theme follows the system setting.
 - Desktop gets keyboard shortcuts; defining them is deferred.
+- **Sync:** changes are saved on the device first and synced when possible. If the same record was changed on two devices, the latest edit wins.
 - **Offline:** everything that doesn't need the network works. Database search, scanning lookups and the AI show as unavailable when offline.
 
 ## 4. Today
@@ -114,7 +115,7 @@
 
 **Foods:**
 - The basic form is name plus kcal per 100 g (or per item). Macros, sugar, fibre, serving size and barcode sit in an expandable section.
-- Sharing is on by default for per-100 g Foods and off for per-item ones.
+- Sharing is on by default for per-100 g Foods and off for per-item ones. A Shared food can't be made private again, only deleted.
 - Anyone can edit a Shared food. Small text shows who created it, who last edited it, and when.
 - The creator and the admin can delete a Food.
 

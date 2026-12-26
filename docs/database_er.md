@@ -26,8 +26,9 @@ Serving size is always in grams and is only used with `per_100g`. Without a serv
 **Defaults.** PocketBase has no default values, so the client sets them.
 
 **Access.** Enforced by the collections' API rules:
-- Food Items: shared ones can be read and edited by everyone, private ones only by their creator. Only the creator or an admin can delete, restore or change `is_shared`. Every edit must set `updated_by` to the editor.
+- Food Items: shared ones can be read and edited by everyone, private ones only by their creator. Only the creator or an admin can delete or restore one. The creator can share a private one, but a shared one can't be made private again. Every edit must set `updated_by` to the editor.
 - All other records can only be read and changed by the user they belong to, admins included.
+- An update must have a `client_updated_at` equal to or later than the stored one, so the latest edit wins.
 - Hard deletes are superuser-only. The app deletes by setting `deleted`.
 
 ## Entities
@@ -44,7 +45,7 @@ Fields:
 - updated (DateTime)
 
 ### User Settings
-User settings for their preferences and personal application configuration. One per user.
+User settings for their preferences and personal application configuration. One per user, with the same ID as the user.
 - user (FK User, unique)
 - target kcal (int)
 - daily sugar limit (float, optional)
