@@ -23,9 +23,9 @@ When an item's status changes, update its Status line and its epic's row in the 
 | E2 | Accounts and session | In progress | 0/4 |
 | E3 | App shell and navigation | In progress | 0/6 |
 | E4 | Settings | In progress | 0/7 |
-| E5 | Today (Day view) | Not started | 0/10 |
+| E5 | Today (Day view) | In progress | 0/10 |
 | E6 | Entry management | Not started | 0/6 |
-| E7 | Add flow: search and logging | Not started | 0/9 |
+| E7 | Add flow: search and logging | In progress | 0/9 |
 | E8 | Barcode scanning | Not started | 0/4 |
 | E9 | AI Estimate | Deferred | 0/5 |
 | E10 | Foods (Library) | Not started | 0/6 |
@@ -326,27 +326,27 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E5: Today (Day view)
 
 ### E5-1: Day view and date navigation
-- **Status:** Not started
-- **What:** the home screen shows one **Day**. ‹ › arrows move between days, and tapping the date opens a date picker.
+- **Status:** In progress
+- **What:** the home screen shows one **Day**. ‹ › arrows move between days, and tapping the date opens a date picker. Another Day than today has the address `/?date=YYYY-MM-DD`.
 - **Rules:**
   - Any past Day can be viewed and edited, with no confirmation needed.
   - Changes to past Days update History charts and the calendar accordingly.
 - **Depends on:** E3-2.
 
 ### E5-2: Remaining calories
-- **Status:** Not started
+- **Status:** In progress
 - **What:** one big number at the top: **Remaining** = Target − eaten + Exercise (Exercise only when "Exercise enabled" is on).
 - **Context:** the home screen deliberately shows nothing else: no feed, tips or charts.
 - **Depends on:** E4-2, E5-1.
 
 ### E5-3: Macro bar
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a thin protein / carbs / fat bar under Remaining, showing the Day's totals.
 - **UX:** macros must not get in the way. Keep the bar small. There are no macro targets.
 - **Depends on:** E5-1.
 
 ### E5-4: Sugar and fibre bars
-- **Status:** Not started
+- **Status:** In progress
 - **What:** small sugar and fibre bars on Today, showing the Day's total against the limit or goal.
 - **Rules:**
   - Each bar is shown only when its target is set in Settings.
@@ -354,7 +354,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-3, E5-1.
 
 ### E5-5: Section header pattern
-- **Status:** Not started
+- **Status:** In progress
 - **What:** the shared header used by every section on Today: section name, kcal subtotal and a **"+"** button that opens the add flow.
 - **UX:**
   - The "+" sits in the section header. This is the main way to add.
@@ -362,7 +362,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E5-1.
 
 ### E5-6: Grouped mode sections
-- **Status:** Not started
+- **Status:** In progress
 - **What:** in grouped mode, Entries display under four fixed Meal sections: Breakfast / Lunch / Dinner / Snacks (**Grouped Entries**).
 - **Rules:**
   - The sections are fixed and cannot be renamed, reordered or added to.
@@ -371,7 +371,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-5, E5-5.
 
 ### E5-7: Unassigned section
-- **Status:** Not started
+- **Status:** In progress
 - **What:** in grouped mode, an **Unassigned** section appears **only** when the Day has Entries with no Meal (e.g. logged while flat mode was on).
 - **Rules:**
   - It has no "+", so new Entries can't be created in it.
@@ -379,7 +379,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E5-6.
 
 ### E5-8: Flat mode list
-- **Status:** Not started
+- **Status:** In progress
 - **What:** in flat mode, a single section with the same header pattern (name, subtotal, "+") lists all Entries sorted by time.
 - **Rules:** Entries added in flat mode are stored with **no Meal** (null).
 - **Depends on:** E4-5, E5-5.
@@ -391,7 +391,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E4-4, E5-5.
 
 ### E5-10: Entry row
-- **Status:** Not started
+- **Status:** In progress
 - **What:** each Entry row shows the name, amount and kcal.
 - **UX:** Entries from an AI Estimate show a small **Estimate** icon.
 - **Depends on:** E5-6, E5-8.
@@ -447,8 +447,8 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E7: Add flow: search and logging
 
 ### E7-1: Open the add flow from a section
-- **Status:** Not started
-- **What:** a section "+" opens the add flow.
+- **Status:** In progress
+- **What:** a section "+" opens the add flow, at `/add?date=…&meal=…`. Until search exists (E7-2), it shows Quick add (E7-7) directly.
 - **Rules:**
   - From a Meal section, that Meal is preset on the new Entry.
   - From the flat-mode header, the Entry gets no Meal.
@@ -498,7 +498,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E7-2, E1-5.
 
 ### E7-7: Quick add
-- **Status:** Not started
+- **Status:** In progress
 - **What:** log an Entry with only a **name and kcal**.
 - **UX:**
   - Reached from the bottom of search results, with the typed text as the name.

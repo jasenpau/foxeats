@@ -26,6 +26,9 @@
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
+    --macro-protein: #257de0;
+    --macro-carbs: #f47230;
+    --macro-fat: #00b894;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -62,6 +65,9 @@
         --border: oklch(1 0 0 / 10%);
         --input: oklch(1 0 0 / 15%);
         --ring: oklch(0.556 0 0);
+        --macro-protein: #338ced;
+        --macro-carbs: #e76624;
+        --macro-fat: #00a888;
         --chart-1: oklch(0.87 0 0);
         --chart-2: oklch(0.556 0 0);
         --chart-3: oklch(0.439 0 0);
@@ -89,6 +95,9 @@
     --color-sidebar-primary: var(--sidebar-primary);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar: var(--sidebar);
+    --color-macro-protein: var(--macro-protein);
+    --color-macro-carbs: var(--macro-carbs);
+    --color-macro-fat: var(--macro-fat);
     --color-chart-5: var(--chart-5);
     --color-chart-4: var(--chart-4);
     --color-chart-3: var(--chart-3);

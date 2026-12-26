@@ -11,6 +11,13 @@ export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const
 
 export type Nutrient = (typeof NUTRIENTS)[number]
 export type Meal = (typeof MEALS)[number]
+export const MEAL_LABELS: Record<Meal, string> = {
+  breakfast: 'Breakfast',
+  lunch: 'Lunch',
+  dinner: 'Dinner',
+  snacks: 'Snacks',
+}
+
 export type Role = 'user' | 'admin'
 export type Basis = 'per_100g' | 'per_item'
 export type Unit = 'g' | 'serving' | 'item' | 'portion'
