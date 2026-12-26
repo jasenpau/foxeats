@@ -29,18 +29,22 @@
 - **UserSettings**: target kcal (required), sugar limit, fibre goal, exercise_enabled, meal_grouping, calendar_tolerance_pct (default 5).
 - **FoodItem**:
   - name, basis (`per_100g` | `per_item`), kcal
-  - optional: protein, carbs, fat, sugar, fibre, serving size, barcode
+  - optional: protein, carbs, fat, sugar, fibre, serving size (g), barcode
   - is_estimate, is_shared, origin tag
   - created_by/at, updated_by/at
 - **Recipe**: owner, name, portions (optional), cooked_weight_g (optional). Always private.
-- **RecipeIngredient**: recipe, name, amount, copied kcal and nutrients. No reference to the source.
+- **RecipeIngredient**: recipe, name, amount + unit, copied basis, serving size and nutrient values (per 100 g or per item). No reference to the source.
 - **FoodLogEntry**:
   - user, date, time, meal (nullable), name
-  - amount + unit, per-unit values **and** totals
-  - is_estimate, source_type (`food_item` | `recipe` | `database` | `quick_add` | `ai`), source_ref (optional)
+  - amount + unit (g / serving / item / portion)
+  - snapshot of the source's basis, serving size and nutrient values (per 100 g or per item) **and** computed totals
+  - a Recipe with a cooked weight is snapshotted per 100 g, otherwise per portion
+  - is_estimate, source_type (`food_item` | `recipe` | `database` | `quick_add` | `ai`), source_ref (optional; record ID, or the Open Food Facts/USDA ID for database results)
 - **ExerciseEntry**: user, date, name, kcal
-- **WeightEntry**: user, date, kg
+- **WeightEntry**: user, date, weight in kg, created_at. Several per date are allowed; the last one created counts as the latest.
 - **Nutrients**: fixed at kcal, protein, carbs, fat, sugar, fibre. Anything else from databases is ignored.
+- **Sync**: every record except User has a client-generated ID, a client-set change time and a soft-delete flag.
+- **Field-level detail** is in `database_er.md`.
 - **Snapshots**: logged Entries and Recipe ingredients never change when a Food changes.
 
 ## 3. Navigation and global behaviour
@@ -70,7 +74,7 @@
 - A row shows the name, amount, kcal, and the Estimate icon when it applies.
 - An empty Day shows just the empty sections, with no hint text.
 - **Delete:** swipe (mobile) or a button (desktop), followed by an Undo toast.
-- **Edit:** every field (name, amount, unit values, Meal, time, date).
+- **Edit:** every field (name, amount, nutrient values, Meal, time, date).
 - **Bulk actions:** select by long-press (mobile) or hover checkbox (desktop), then Save as Recipe, Delete, Move to Meal or Change Date.
 
 ## 5. The add flow (opened from a section "+")
