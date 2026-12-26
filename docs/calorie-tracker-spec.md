@@ -26,7 +26,7 @@
 ## 2. Data model (conceptual)
 
 - **User**: name, credentials, role (admin/user). Created by script; long-lived login.
-- **UserSettings**: target kcal (required), sugar limit, fibre goal, exercise_enabled, meal_grouping, calendar_tolerance_pct (default 5).
+- **UserSettings**: target kcal (required), sugar limit, fibre goal, exercise_enabled (default off), meal_grouping (default on), calendar_tolerance_pct (default 5).
 - **FoodItem**:
   - name, basis (`per_100g` | `per_item`), kcal
   - optional: protein, carbs, fat, sugar, fibre, serving size (g), barcode

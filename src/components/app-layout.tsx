@@ -1,6 +1,9 @@
 import { CalendarDaysIcon, ChartColumnIcon, LibraryIcon } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { AccountMenu } from '@/components/account-menu'
+import { useUser } from '@/lib/auth'
+import type { UserSettings } from '@/lib/models'
+import { useStoredSettings } from '@/lib/settings'
 
 const VIEWS = [
   { to: '/', label: 'Today', icon: CalendarDaysIcon },
@@ -10,20 +13,31 @@ const VIEWS = [
 
 /** Layout route for every signed-in screen. The main navigation is a bar at the bottom on phones and part of the top bar on desktop. */
 export function AppLayout() {
+  const settings = useStoredSettings(useUser()?.id ?? '')
   return (
     <div className="min-h-svh pb-16 md:pb-0">
       <header className="border-b">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-8 px-4">
           <span className="font-heading text-xl font-semibold">foxeats</span>
-          <MainNav />
+          {settings && <MainNav />}
           <AccountMenu className="ml-auto" />
         </div>
       </header>
       <main className="mx-auto max-w-5xl p-4">
-        <Outlet />
+        <Screen settings={settings} />
       </main>
     </div>
   )
+}
+
+/** The current screen. Until the target is set, that is always Settings (first-login setup, E2-4). */
+function Screen({ settings }: { settings: UserSettings | null | undefined }) {
+  const { pathname } = useLocation()
+  if (settings === undefined) {
+    return <p className="text-muted-foreground">Loading your data… The first time, this needs a connection.</p>
+  }
+  if (settings === null && pathname !== '/settings') return <Navigate to="/settings" replace />
+  return <Outlet context={settings} />
 }
 
 function MainNav() {

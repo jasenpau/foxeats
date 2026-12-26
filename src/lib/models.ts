@@ -61,8 +61,6 @@ export interface UserSettings extends SyncedRecord {
   calendar_tolerance_pct: number
 }
 
-export const DEFAULT_CALENDAR_TOLERANCE_PCT = 5
-
 /** Business term: Food. */
 export interface FoodItem extends SyncedRecord, NutrientBasis {
   name: string

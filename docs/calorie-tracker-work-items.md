@@ -22,7 +22,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 | E1 | Domain model | Done | 6/6 |
 | E2 | Accounts and session | In progress | 0/4 |
 | E3 | App shell and navigation | In progress | 0/6 |
-| E4 | Settings | Not started | 0/7 |
+| E4 | Settings | In progress | 0/7 |
 | E5 | Today (Day view) | Not started | 0/10 |
 | E6 | Entry management | Not started | 0/6 |
 | E7 | Add flow: search and logging | Not started | 0/9 |
@@ -228,7 +228,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E2-2, E3-3.
 
 ### E2-4: First-login onboarding
-- **Status:** Not started
+- **Status:** In progress
 - **What:** the first time a user logs in, they are taken straight to Settings. There is no other onboarding.
 - **Rules:** target kcal must be set before leaving Settings. It's the only setting the home screen can't work without. "First time" means no settings record exists after the first pull has finished (`sync_cursors` has a `user_settings` row).
 - **Depends on:** E2-2, E4-1.
@@ -280,38 +280,38 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E4: Settings
 
 ### E4-1: Settings screen
-- **Status:** Not started
+- **Status:** In progress
 - **What:** the screen that holds all user settings (E4-2 to E4-7).
-- **UX:** opened from the account menu (E3-3), and automatically at first login (E2-4).
+- **UX:** opened from the account menu (E3-3), and automatically at first login (E2-4). One form with a Save button.
 - **Depends on:** E1-2, E3-3.
 
 ### E4-2: Daily calorie target
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a manually entered daily kcal target. Required.
 - **Context:** the user calculates it with external tools; the app has no calculator.
 - **Depends on:** E4-1.
 
 ### E4-3: Sugar limit and fibre goal
-- **Status:** Not started
+- **Status:** In progress
 - **What:** two optional targets: sugar (a limit) and fibre (a goal), in grams.
 - **Context:** these are the only nutrient targets. There are no protein/carbs/fat targets.
 - **Depends on:** E4-1.
 
 ### E4-4: "Exercise enabled" toggle
-- **Status:** Not started
-- **What:** one toggle that controls two things:
+- **Status:** In progress
+- **What:** one toggle, off by default, that controls two things:
   - whether the Exercise section appears on Today (E5-8)
   - whether exercise kcal count toward the Target
 - **Rules:** when enabled, exercise **always** counts toward the Target. There is no separate "counts toward target" option.
 - **Depends on:** E4-1.
 
 ### E4-5: Meal grouping toggle
-- **Status:** Not started
-- **What:** switches Today between **grouped mode** (Meal sections) and **flat mode** (a single list).
+- **Status:** In progress
+- **What:** switches Today between **grouped mode** (Meal sections, the default) and **flat mode** (a single list).
 - **Depends on:** E4-1.
 
 ### E4-6: Calendar tolerance
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a percentage (default 5%) used by the History calendar to decide "within range" (E14-1).
 - **Depends on:** E4-1.
 
