@@ -1,5 +1,6 @@
 import { ClientResponseError } from 'pocketbase'
 import { useSyncExternalStore } from 'react'
+import type { User } from '@/lib/models'
 import { pb } from '@/lib/pocketbase'
 
 const users = pb.collection('users')
@@ -21,7 +22,7 @@ function subscribe(notify: () => void) {
 
 /** The signed-in user's record, or null. Re-renders when the user logs in or out. */
 export function useUser() {
-  return useSyncExternalStore(subscribe, () => user)
+  return useSyncExternalStore(subscribe, () => user) as User | null
 }
 
 export function login(email: string, password: string) {

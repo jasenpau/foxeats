@@ -19,7 +19,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 | Epic | Name | Status | Done |
 |---|---|---|---|
 | E0 | Project setup | In progress | 8/9 |
-| E1 | Domain model | In progress | 0/6 |
+| E1 | Domain model | Done | 6/6 |
 | E2 | Accounts and session | Not started | 0/4 |
 | E3 | App shell and navigation | Not started | 0/6 |
 | E4 | Settings | Not started | 0/7 |
@@ -127,7 +127,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 Field types, enums, relationships and sync fields are defined in `database_er.md`. Every model except User includes the sync fields.
 
 ### E1-1: Fixed nutrient set
-- **Status:** In progress
+- **Status:** Done
 - **What:** every place that stores nutrient values uses exactly six: kcal, protein, carbs, fat, sugar, fibre.
 - **Rules:**
   - Any other nutrient coming from external databases is ignored completely.
@@ -135,7 +135,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
   - All values are metric. Imperial units are converted only when importing from databases.
 
 ### E1-2: User and UserSettings models
-- **Status:** In progress
+- **Status:** Done
 - **What:** a **User** with name, credentials and role (`admin` | `user`), and one **UserSettings** per User.
 - **UserSettings fields:**
   - target kcal (required)
@@ -148,7 +148,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** none.
 
 ### E1-3: FoodItem model
-- **Status:** In progress
+- **Status:** Done
 - **What:** backs the business term **Food**.
 - **Fields:**
   - name, basis (`per_100g` | `per_item`), kcal
@@ -159,7 +159,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-1, E1-2.
 
 ### E1-4: Recipe and RecipeIngredient models
-- **Status:** In progress
+- **Status:** Done
 - **What:**
   - **Recipe:** owner, name, portions (optional), cooked_weight_g (optional). Always private.
   - **RecipeIngredient:** recipe, name, amount + unit, basis, serving size, kcal plus nutrients per basis.
@@ -167,7 +167,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-1, E1-2.
 
 ### E1-5: FoodLogEntry model
-- **Status:** In progress
+- **Status:** Done
 - **What:** backs the business term **Entry**.
 - **Fields:**
   - user, date, time, meal (nullable: Breakfast / Lunch / Dinner / Snacks), name
@@ -181,7 +181,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-1, E1-2.
 
 ### E1-6: ExerciseEntry and WeightEntry models
-- **Status:** In progress
+- **Status:** Done
 - **What:**
   - **ExerciseEntry:** user, date, name, kcal.
   - **WeightEntry:** user, date, weight_kg, created. Several per date are allowed; the last one created counts as the latest.
