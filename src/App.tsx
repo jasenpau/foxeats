@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/app-layout'
 import { AuthGate } from '@/components/auth-gate'
 import AddPage from '@/pages/add'
+import EntryPage from '@/pages/entry'
 import HistoryPage from '@/pages/history'
 import LibraryPage from '@/pages/library'
 import LoginPage from '@/pages/login'
@@ -16,6 +17,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<TodayPage />} />
           <Route path="/add" element={<AddPage />} />
+          <Route path="/entry/:id" element={<EntryPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/settings" element={<SettingsPage />} />

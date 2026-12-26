@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useUser } from '@/lib/auth'
+import { useBackToDay } from '@/lib/back-to-day'
 import { dayLabel, isDate, localTime, useToday } from '@/lib/dates'
 import { quickAdd } from '@/lib/day'
 import { MEAL_LABELS, MEALS } from '@/lib/models'
@@ -16,20 +17,13 @@ import { MEAL_LABELS, MEALS } from '@/lib/models'
 export default function AddPage() {
   const user = useUser()
   const today = useToday()
-  const navigate = useNavigate()
-  const openedFromDay = Boolean(useLocation().state?.fromDay)
   const [params] = useSearchParams()
   const dateParam = params.get('date')
   const date = isDate(dateParam) ? dateParam : today
   const meal = MEALS.find((m) => m === params.get('meal')) ?? ''
+  const backToDay = useBackToDay(date)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-
-  function backToDay() {
-    // Going back keeps the history clean; without a Day to go back to (e.g. after a reload), open it.
-    if (openedFromDay) void navigate(-1)
-    else void navigate(`/?date=${date}`, { replace: true })
-  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

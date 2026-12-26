@@ -1,6 +1,7 @@
 import { CalendarDaysIcon, ChartColumnIcon, LibraryIcon } from 'lucide-react'
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { AccountMenu } from '@/components/account-menu'
+import { Toaster } from '@/components/ui/toast'
 import { useUser } from '@/lib/auth'
 import type { UserSettings } from '@/lib/models'
 import { useStoredSettings } from '@/lib/settings'
@@ -26,6 +27,7 @@ export function AppLayout() {
       <main className="mx-auto max-w-5xl p-4">
         <Screen settings={settings} />
       </main>
+      <Toaster />
     </div>
   )
 }

@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { currentDb } from '@/lib/db'
-import { NUTRIENTS, type FoodLogEntry, type Meal, type Nutrients } from '@/lib/models'
+import { NUTRIENTS, type FoodLogEntry, type Meal, type Measured, type Nutrients } from '@/lib/models'
 import { entryTotals } from '@/lib/nutrition'
-import { createRecord } from '@/lib/records'
+import { createRecord, updateRecord } from '@/lib/records'
 
 export interface Day {
   /** Sorted by time. */
@@ -36,6 +36,19 @@ async function loadDay(user: string, date: string): Promise<Day> {
 /** What was logged on a Day; undefined while loading. */
 export function useDay(user: string, date: string): Day | undefined {
   return useLiveQuery(() => loadDay(user, date), [user, date])
+}
+
+/** An Entry; null when it doesn't exist (any more), undefined while loading. */
+export function useEntry(id: string): FoodLogEntry | null | undefined {
+  return useLiveQuery(async () => {
+    const entry = await currentDb().food_log_entries.get(id)
+    return entry && !entry.deleted ? entry : null
+  }, [id])
+}
+
+/** Saves an edited Entry and recalculates its totals. The Food or Recipe it came from stays as it is. */
+export function updateEntry(id: string, changes: Measured & Pick<FoodLogEntry, 'name' | 'meal' | 'date' | 'time'>) {
+  return updateRecord('food_log_entries', id, { ...changes, ...entryTotals(changes) })
 }
 
 interface QuickAdd {

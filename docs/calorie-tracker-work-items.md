@@ -24,7 +24,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 | E3 | App shell and navigation | In progress | 2/6 |
 | E4 | Settings | In progress | 6/7 |
 | E5 | Today (Day view) | In progress | 9/10 |
-| E6 | Entry management | Not started | 0/6 |
+| E6 | Entry management | In progress | 2/6 |
 | E7 | Add flow: search and logging | In progress | 2/9 |
 | E8 | Barcode scanning | Not started | 0/4 |
 | E9 | AI Estimate | Deferred | 0/5 |
@@ -401,21 +401,22 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E6: Entry management
 
 ### E6-1: Edit an Entry
-- **Status:** Not started
-- **What:** tapping an Entry opens its edit screen. **All** fields can be changed: name, amount, nutrient values (kcal plus nutrients, per 100 g or per item), Meal, time and date.
+- **Status:** Done
+- **What:** tapping an Entry opens its edit screen, at `/entry/<id>`. **All** fields can be changed: name, amount, nutrient values (kcal plus nutrients, per 100 g or per item), Meal, time and date.
 - **Rules:**
   - Changing the date moves the Entry to that Day.
   - Changing the amount recalculates totals from the stored basis values.
   - Editing an Entry never touches the Food or Recipe it came from.
   - The Meal picker lets you move an Entry out of Unassigned or between Meals.
+  - An Entry can't be moved into Unassigned: "None" is only offered when it has no Meal yet.
 - **Depends on:** E5-10, E1-5.
 
 ### E6-2: Delete an Entry with Undo
-- **Status:** Not started
+- **Status:** Done
 - **What:** delete a single Entry, with an **Undo** toast and no confirmation dialog.
 - **UX:**
-  - Mobile: swipe on the Entry.
-  - Desktop: a delete button.
+  - Mobile: swipe left on the Entry.
+  - Desktop: a delete button that appears when hovering over the row.
 - **Depends on:** E5-10.
 
 ### E6-3: Multi-select mode

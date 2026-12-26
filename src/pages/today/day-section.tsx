@@ -1,9 +1,11 @@
-import { PlusIcon, SparklesIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
+import { FROM_DAY } from '@/lib/back-to-day'
 import { sumKcal } from '@/lib/day'
-import { formatAmount, formatNumber } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import type { FoodLogEntry } from '@/lib/models'
+import { EntryRow } from './entry-row'
 
 interface DaySectionProps {
   name: string
@@ -21,7 +23,7 @@ export function DaySection({ name, entries, addTo }: DaySectionProps) {
         {addTo ? (
           <Link
             to={addTo}
-            state={{ fromDay: true }}
+            state={FROM_DAY}
             aria-label={`Add to ${name}`}
             className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
           >
@@ -39,21 +41,5 @@ export function DaySection({ name, entries, addTo }: DaySectionProps) {
         </ul>
       )}
     </section>
-  )
-}
-
-function EntryRow({ entry }: { entry: FoodLogEntry }) {
-  return (
-    <li className="flex items-baseline gap-3 py-2">
-      <div className="min-w-0 flex-1">
-        <span className="break-words">{entry.name}</span>
-        {entry.is_estimate && (
-          <SparklesIcon role="img" aria-label="Estimate" className="ml-1.5 inline size-3.5 text-muted-foreground" />
-        )}
-        <div className="text-sm text-muted-foreground">{formatAmount(entry.amount, entry.unit)}</div>
-      </div>
-      {/* Lines up with the section's subtotal, left of the "+". */}
-      <span className="mr-12 text-sm tabular-nums">{formatNumber(entry.total_kcal)} kcal</span>
-    </li>
   )
 }
