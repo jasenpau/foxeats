@@ -78,10 +78,12 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
 ### E0-6: Dexie and PocketBase sync
 - **Status:** Deferred (to be designed and built later)
 - **What:** sync between the local Dexie store and PocketBase, so the app works offline and changes reach the server when the connection returns.
-- **Open decisions:**
+- **Decided:** every synced model gets its sync fields in E1, so the tables don't need migrating later (see "Sync fields" in `database_er.md`):
   - Record IDs generated on the client (PocketBase accepts custom 15-character `[a-z0-9]` IDs), so offline-created records keep their ID.
   - Soft deletes (a `deleted` flag), since PocketBase deletes are hard and must still sync.
-  - Conflict resolution, e.g. last write wins per record using a client-set `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
+  - A client-set `client_updated_at`.
+- **Open decisions:**
+  - Conflict resolution, e.g. last write wins per record using `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
   - Mechanism, e.g. a Dexie outbox pushed on app open, focus and reconnect, followed by a pull of everything changed since the last sync.
 - **Depends on:** E0-2, E0-5. Required by E3-5.
 
@@ -121,12 +123,14 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
 
 Conceptual entities as defined in the spec. Business terms (UI) and data models are kept separate; the mapping is noted on each item.
 
+Field types, enums, relationships and sync fields are defined in `database_er.md`. Every model except User includes the sync fields.
+
 ### E1-1: Fixed nutrient set
 - **Status:** Not started
 - **What:** every place that stores nutrient values uses exactly six: kcal, protein, carbs, fat, sugar, fibre.
 - **Rules:**
   - Any other nutrient coming from external databases is ignored completely.
-  - Only kcal is required; the other five are optional and may be missing.
+  - Only kcal is required; the other five are optional and may be missing. Missing values are stored as 0 (PocketBase numbers can't be null).
   - All values are metric. Imperial units are converted only when importing from databases.
 
 ### E1-2: User and UserSettings models
@@ -139,6 +143,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
   - exercise_enabled
   - meal_grouping
   - calendar_tolerance_pct (default 5)
+- **Rules:** users must not be able to change their own role. The current `users` update rule (E0-7) doesn't cover `role`, so the migration that adds the field must also block it.
 - **Depends on:** none.
 
 ### E1-3: FoodItem model
@@ -146,9 +151,9 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **What:** backs the business term **Food**.
 - **Fields:**
   - name, basis (`per_100g` | `per_item`), kcal
-  - optional: protein, carbs, fat, sugar, fibre, serving size, barcode
+  - optional: protein, carbs, fat, sugar, fibre, serving size (g), barcode
   - is_estimate, is_shared
-  - origin tag (manual, database correction, AI, quick add); the origin is metadata, not a separate type
+  - origin tag (`manual_entry` | `open_food_facts` | `usda` | `ai_estimate` | `quick_add`); the origin is metadata, not a separate type
   - created_by / created_at, updated_by / updated_at
 - **Depends on:** E1-1, E1-2.
 
@@ -156,7 +161,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Status:** Not started
 - **What:**
   - **Recipe:** owner, name, portions (optional), cooked_weight_g (optional). Always private.
-  - **RecipeIngredient:** recipe, name, amount, kcal plus nutrients.
+  - **RecipeIngredient:** recipe, name, amount + unit, basis, serving size, kcal plus nutrients per basis.
 - **Rules:** ingredient values are **copied** when added and hold **no reference** to the source item.
 - **Depends on:** E1-1, E1-2.
 
@@ -165,20 +170,20 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **What:** backs the business term **Entry**.
 - **Fields:**
   - user, date, time, meal (nullable: Breakfast / Lunch / Dinner / Snacks), name
-  - amount + unit
-  - per-unit values **and** totals (kcal plus nutrients)
+  - amount + unit (g / serving / item / portion)
+  - snapshot of the source's basis, serving size and values per basis, **and** totals (kcal plus nutrients)
   - is_estimate
   - source_type (`food_item` | `recipe` | `database` | `quick_add` | `ai`), source_ref (optional)
 - **Rules:**
   - An Entry is a snapshot. Editing or deleting a Food or Recipe never changes existing Entries.
-  - source_ref powers **Recents** and re-adding.
+  - source_ref powers **Recents** and re-adding. For Database results it is `off:<barcode>` or `usda:<FDC ID>`.
 - **Depends on:** E1-1, E1-2.
 
 ### E1-6: ExerciseEntry and WeightEntry models
 - **Status:** Not started
 - **What:**
   - **ExerciseEntry:** user, date, name, kcal.
-  - **WeightEntry:** user, date, kg.
+  - **WeightEntry:** user, date, weight_kg, created. Several per date are allowed; the last one created counts as the latest.
 - **Depends on:** E1-2.
 
 ---
@@ -381,10 +386,10 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 
 ### E6-1: Edit an Entry
 - **Status:** Not started
-- **What:** tapping an Entry opens its edit screen. **All** fields can be changed: name, amount, unit values (kcal plus nutrients), Meal, time and date.
+- **What:** tapping an Entry opens its edit screen. **All** fields can be changed: name, amount, nutrient values (kcal plus nutrients, per 100 g or per item), Meal, time and date.
 - **Rules:**
   - Changing the date moves the Entry to that Day.
-  - Changing the amount recalculates totals from the stored per-unit values.
+  - Changing the amount recalculates totals from the stored basis values.
   - Editing an Entry never touches the Food or Recipe it came from.
   - The Meal picker lets you move an Entry out of Unassigned or between Meals.
 - **Depends on:** E5-10, E1-5.
@@ -501,7 +506,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Status:** Not started
 - **What:** logging creates a **FoodLogEntry** snapshot.
 - **Rules:**
-  - Stores per-unit values **and** totals.
+  - Stores the basis, serving size and values per basis, **and** totals.
   - Sets source_type and source_ref.
   - Sets is_estimate for AI or estimate-flagged Foods.
 - **Depends on:** E7-8, E1-5.
@@ -651,6 +656,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 - **Status:** Not started
 - **What:** Recipes appear in add-flow search (with a Recipe source tag, ranked with Recents) and are logged through the amount screen.
 - **UX:** units are **portion**, and **grams** when cooked weight is set.
+- **Rules:** with a cooked weight, the Entry stores values per 100 g; otherwise per portion. Without portions or a cooked weight, one portion is the whole Recipe.
 - **Depends on:** E11-3, E7-3, E7-8.
 
 ### E11-5: Save selected Entries as a Recipe
