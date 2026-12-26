@@ -112,7 +112,7 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
   - On app start and when the network returns, the token is refreshed. Offline or an unreachable server never logs the user out; only a server rejection (401/403/404) does.
   - Exposes `useUser()`, `login()`, `logout()`, `refreshAuth()`.
   - After login, the user returns to the page they were headed to (default `/`); a signed-in user visiting `/login` is sent there too.
-  - `src/pages/login` is a basic placeholder form; E2-2 covers the full login screen.
+  - The login screen itself is E2-2.
 - **Depends on:** E0-2, E0-7. Used by E2-2, E2-3.
 
 ### E0-9: Client-side routing
@@ -212,10 +212,11 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-2.
 
 ### E2-2: Login screen
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a simple login screen with long-lived tokens, so users rarely have to log in again.
 - **UX:**
-  - Credentials and a login button only.
+  - The app name (no logo), credentials and a login button only.
+  - Wrong credentials and an unreachable server show different messages.
   - No signup and no password reset links.
   - Accounts must never get in the way of logging food.
 - **Depends on:** E2-1, E0-8.
