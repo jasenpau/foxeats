@@ -19,7 +19,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 | Epic | Name | Status | Done |
 |---|---|---|---|
 | E0 | Project setup | In progress | 8/9 |
-| E1 | Domain model | Not started | 0/6 |
+| E1 | Domain model | In progress | 0/6 |
 | E2 | Accounts and session | Not started | 0/4 |
 | E3 | App shell and navigation | Not started | 0/6 |
 | E4 | Settings | Not started | 0/7 |
@@ -85,6 +85,7 @@ Basic tooling only. Set up each piece of the tech stack in CLAUDE.md so later ep
 - **Open decisions:**
   - Conflict resolution, e.g. last write wins per record using `client_updated_at` (PocketBase's own `updated` is server-set). Shared foods are editable by every user, so conflicts are possible.
   - Mechanism, e.g. a Dexie outbox pushed on app open, focus and reconnect, followed by a pull of everything changed since the last sync.
+  - When a Shared food is made private, other users can no longer read it, so a pull won't tell their devices to remove it.
 - **Depends on:** E0-2, E0-5. Required by E3-5.
 
 ### E0-7: Users collection auth configuration
@@ -126,7 +127,7 @@ Conceptual entities as defined in the spec. Business terms (UI) and data models 
 Field types, enums, relationships and sync fields are defined in `database_er.md`. Every model except User includes the sync fields.
 
 ### E1-1: Fixed nutrient set
-- **Status:** Not started
+- **Status:** In progress
 - **What:** every place that stores nutrient values uses exactly six: kcal, protein, carbs, fat, sugar, fibre.
 - **Rules:**
   - Any other nutrient coming from external databases is ignored completely.
@@ -134,7 +135,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
   - All values are metric. Imperial units are converted only when importing from databases.
 
 ### E1-2: User and UserSettings models
-- **Status:** Not started
+- **Status:** In progress
 - **What:** a **User** with name, credentials and role (`admin` | `user`), and one **UserSettings** per User.
 - **UserSettings fields:**
   - target kcal (required)
@@ -143,11 +144,11 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
   - exercise_enabled
   - meal_grouping
   - calendar_tolerance_pct (default 5)
-- **Rules:** users must not be able to change their own role. The current `users` update rule (E0-7) doesn't cover `role`, so the migration that adds the field must also block it.
+- **Rules:** users must not be able to change their own role. The `users` update rule blocks it. Accounts can't be deleted through the API either, only by a superuser.
 - **Depends on:** none.
 
 ### E1-3: FoodItem model
-- **Status:** Not started
+- **Status:** In progress
 - **What:** backs the business term **Food**.
 - **Fields:**
   - name, basis (`per_100g` | `per_item`), kcal
@@ -158,7 +159,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-1, E1-2.
 
 ### E1-4: Recipe and RecipeIngredient models
-- **Status:** Not started
+- **Status:** In progress
 - **What:**
   - **Recipe:** owner, name, portions (optional), cooked_weight_g (optional). Always private.
   - **RecipeIngredient:** recipe, name, amount + unit, basis, serving size, kcal plus nutrients per basis.
@@ -166,7 +167,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-1, E1-2.
 
 ### E1-5: FoodLogEntry model
-- **Status:** Not started
+- **Status:** In progress
 - **What:** backs the business term **Entry**.
 - **Fields:**
   - user, date, time, meal (nullable: Breakfast / Lunch / Dinner / Snacks), name
@@ -180,7 +181,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 - **Depends on:** E1-1, E1-2.
 
 ### E1-6: ExerciseEntry and WeightEntry models
-- **Status:** Not started
+- **Status:** In progress
 - **What:**
   - **ExerciseEntry:** user, date, name, kcal.
   - **WeightEntry:** user, date, weight_kg, created. Several per date are allowed; the last one created counts as the latest.
@@ -609,6 +610,7 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
   - Anyone can edit a Shared food.
   - Edits never change existing Entries or Recipes, because both are snapshots.
 - **UX:** small text shows who **created** it, who **last edited** it, and **when**.
+- **Issue:** users can currently read only their own `users` record, so other people's names aren't available. This item needs to expose them (names only).
 - **Depends on:** E10-2.
 
 ### E10-5: Delete a Food

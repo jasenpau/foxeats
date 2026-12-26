@@ -21,6 +21,15 @@ This outlines all the entities in the project, describe how they are used and ho
 
 Serving size is always in grams and is only used with `per_100g`. Without a serving size, `serving` and `portion` are not available for `per_100g`.
 
+**Dates and times.** `Date` is stored as text `YYYY-MM-DD` and `Time` as text `HH:MM`, both in the user's local time. PocketBase dates are UTC timestamps, which could move an Entry to another Day.
+
+**Defaults.** PocketBase has no default values, so the client sets them.
+
+**Access.** Enforced by the collections' API rules:
+- Food Items: shared ones can be read and edited by everyone, private ones only by their creator. Only the creator or an admin can delete, restore or change `is_shared`. Every edit must set `updated_by` to the editor.
+- All other records can only be read and changed by the user they belong to, admins included.
+- Hard deletes are superuser-only. The app deletes by setting `deleted`.
+
 ## Entities
 
 ### User
@@ -151,7 +160,7 @@ FK is marked on the "many" side.
 
 **Deletion**
 - Deleting a Recipe soft-deletes the recipe and its ingredients.
-- Deleting a User removes the user and all their data, including their private Food Items. Shared Food Items are kept, with `created_by`/`updated_by` set to null. PocketBase's cascade delete can't tell private from shared, so private Food Items must be deleted explicitly first.
+- Deleting a User removes the user and all their data, including their private Food Items. Shared Food Items are kept, with `created_by`/`updated_by` set to null. PocketBase's cascade delete can't tell private from shared, so private Food Items are deleted by a hook (`pocketbase/pb_hooks/users.pb.js`).
 
 No FK: Food Log Entry `source_ref` identifies a Food Item, Recipe or external database result as plain text, since the source may be deleted or was never saved. Recipe ingredient has no link to a Food Item.
 
