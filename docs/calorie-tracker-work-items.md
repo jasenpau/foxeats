@@ -20,7 +20,7 @@ When an item's status changes, update its Status line and its epic's row in the 
 |---|---|---|---|
 | E0 | Project setup | Done | 9/9 |
 | E1 | Domain model | Done | 6/6 |
-| E2 | Accounts and session | Not started | 0/4 |
+| E2 | Accounts and session | In progress | 0/4 |
 | E3 | App shell and navigation | Not started | 0/6 |
 | E4 | Settings | Not started | 0/7 |
 | E5 | Today (Day view) | Not started | 0/10 |
@@ -199,8 +199,13 @@ Field types, enums, relationships and sync fields are defined in `database_er.md
 ## E2: Accounts and session
 
 ### E2-1: User provisioning script
-- **Status:** Not started
+- **Status:** In progress
 - **What:** users are created by a database script run by the owner. No signup flow, no admin screen.
+- **Includes:** a PocketBase console command, `user`, in `pocketbase/pb_hooks/user_command.pb.js`. The server can stay running.
+  - `npm run pb -- user create <email> <name> [--role admin]`
+  - `npm run pb -- user update <email> [--email …] [--name …] [--role …] [--reset-password]`
+  - `npm run pb -- user list`
+  - Passwords are generated and printed once. Changing a password or email logs the user out everywhere.
 - **Context:**
   - The script sets the role (`admin` or `user`).
   - Users cannot change their password at this stage.
