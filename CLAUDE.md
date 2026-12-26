@@ -42,7 +42,7 @@ Read the relevant doc before working on a feature, screen, or domain model it co
 
 ## Git workflow
 
-- Develop each feature on its own feature branch, never directly on `main`.
-- When development is done, either open a PR into `main` or merge manually from the local environment.
-- Merge strategy is **squash**.
+- Work directly on `main`, in small commits, one per feature or work item.
+- Run `npm run build` and `npm run lint` before pushing, and push after each finished item.
+- Use a branch only for risky or experimental work, and squash it into `main`.
 
